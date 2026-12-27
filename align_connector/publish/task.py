@@ -278,7 +278,9 @@ class PublishLayerTask(QgsTask):
             if exc.status == 404 and exc.code == "DATASTORE_ASSET_NOT_FOUND":
                 self.replaced_missing = True
                 return None
-            if self.keep_converted and exc.code == "DATASTORE_REPLACE_NEEDS_DERIVATION":
+            # Without the copy a map shows (a layer published before 0.8), the
+            # original would be placed and not drawn: ALIGN's reason stands.
+            if self.keep_converted and self.replace.servable_asset_id and exc.code == "DATASTORE_REPLACE_NEEDS_DERIVATION":
                 self.kept_existing = True
                 self.asset_id = self.replace.asset_id
                 self.servable_asset_id = self.replace.servable_asset_id

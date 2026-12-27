@@ -74,7 +74,7 @@ What the Map builder's Add Data offers, and what becomes of it from QGIS:
 | Layer scale range, blending mode, outline opacity | not transmitted |
 | Raster styling | not transmitted: the raster's own values are displayed |
 
-What is simplified or left out is listed before the send, layer by layer. One difference to know: QGIS hides a feature that matches no class, the web map draws it in neutral grey.
+What is simplified or left out is listed before the send, layer by layer. One difference to know: QGIS hides a feature that matches no class, or whose class is unticked; it is sent all the same and the web map draws it, in neutral grey or in the "all other values" colour. To leave features out, filter the layer.
 
 Two things are worth knowing before you send a raster. ALIGN prepares it for
 display when it arrives; **if that preparation has to reproject your data, your
@@ -83,7 +83,9 @@ replaced, and both count against your organization's storage. And a service
 layer is kept as a reference, the way ArcGIS Online keeps it: ALIGN stores the
 address, reads the service when the map opens, and reuses one item for the
 same service however many times it is published. A service whose address
-carries a key or a signature is refused: a reference never stores a credential.
+carries a key or a signature is refused: a reference never stores a credential. The
+source credit you wrote in QGIS for a service is not transmitted: add it on the
+web map when the provider asks for one.
 
 There is no size limit in the plugin. Your organization's remaining storage is
 the limit, and it is checked **before the transfer starts** — a publish that

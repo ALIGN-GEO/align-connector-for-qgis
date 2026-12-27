@@ -213,6 +213,23 @@ def test_a_file_leaves_as_it_is_only_when_the_layer_shows_all_of_it(workdir):
         check(sent(layer) == (False, 9), ("unsaved edit", sent(layer)))
         layer.rollBack()
 
+    # Points and areas in one file: QGIS opens one layer per geometry type.
+    from osgeo import ogr, osr
+
+    mixed = os.path.join(workdir, "mixed.fgb")
+    system = osr.SpatialReference()
+    system.ImportFromEPSG(4326)
+    file = ogr.GetDriverByName("FlatGeobuf").CreateDataSource(mixed)
+    table = file.CreateLayer("mixed", system, ogr.wkbUnknown)
+    for wkt in ("POINT (1 45)", "POINT (2 45)", "POLYGON ((1 45, 2 45, 2 46, 1 45))"):
+        row = ogr.Feature(table.GetLayerDefn())
+        row.SetGeometry(ogr.CreateGeometryFromWkt(wkt))
+        table.CreateFeature(row)
+    row = table = file = None
+    layer = QgsVectorLayer(mixed + "|layername=mixed|geometrytype=Point", "points", "ogr")
+    check(layer.isValid() and layer.featureCount() == 2, ("the points alone", layer.featureCount()))
+    check(sent(layer) == (False, 2), ("one geometry type", sent(layer)))
+
 
 def main():
     app = QgsApplication([], False)

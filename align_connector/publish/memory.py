@@ -22,7 +22,8 @@ from ..i18n import tr
 
 #: Custom-property keys, namespaced so they never collide with another plugin's.
 KEY_ASSET = "align/assetId"
-#: The display-ready copy of a converted item, when ALIGN made it a second item.
+#: The item a map shows: the published one, or the display-ready copy ALIGN made
+#: of it. Empty on a layer published before 0.8: which of the two is not known.
 KEY_SERVABLE = "align/servableAssetId"
 KEY_ORG = "align/orgId"
 KEY_ORG_NAME = "align/orgName"
@@ -53,7 +54,7 @@ def remember(layer, asset_id, org_id, org_name=None, title=None, published_at=No
     if not callable(setter):
         return
     setter(KEY_ASSET, asset_id)
-    setter(KEY_SERVABLE, servable_asset_id or "")
+    setter(KEY_SERVABLE, servable_asset_id or asset_id)
     setter(KEY_ORG, org_id)
     setter(KEY_ORG_NAME, org_name or "")
     setter(KEY_API, config.api_url())

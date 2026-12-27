@@ -281,6 +281,9 @@ def test_heatmap_cluster_null_and_unknown_renderers():
     result = symbology.convert(vector(0, heat))
     check(result.style == {"renderType": "heatmap", "paint": {"heatmap-radius": 37.8}}, result.style)
 
+    faded = symbology.convert(Stub(geometryType=0, renderer=heat, labelsEnabled=False, opacity=0.5))
+    check(faded.style["paint"] == {"heatmap-radius": 37.8} and any("opacity" in line for line in faded.report), (faded.style, faded.report))
+
     inner = Stub(type="singleSymbol", symbol=symbol(Stub(layerType="SimpleMarker", color=color("#f59e0b"), size=2.0, sizeUnit="MM",
                                                            dataDefinedProperties=Stub(hasActiveProperties=False))))
     cluster = Stub(type="pointCluster", embeddedRenderer=inner, tolerance=3.0, toleranceUnit="MM")

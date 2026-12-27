@@ -127,8 +127,11 @@ def _layer_rendering(layer, style, family, report):
     opacity = _call(layer, "opacity", 1.0)
     if isinstance(opacity, (int, float)) and opacity < 1.0 and style is not None:
         paint = style["paint"]
-        key = _opacity_key(family)
-        paint[key] = round(paint.get(key, 1.0) * max(float(opacity), 0.0), 3)
+        if style.get("renderType") == "heatmap":
+            report.append(tr("The layer's opacity is not transmitted with a heatmap."))
+        else:
+            key = _opacity_key(family)
+            paint[key] = round(paint.get(key, 1.0) * max(float(opacity), 0.0), 3)
         if style.get("outline", {}).get("enabled"):
             style["outline"]["opacity"] = round(style["outline"].get("opacity", 1.0) * max(float(opacity), 0.0), 3)
     if style is not None and style.get("outline", {}).get("opacity", 1.0) < 1.0:
@@ -197,7 +200,7 @@ def _categorized(renderer, family, report):
     fallback = None
     for category in _call(renderer, "categories", []) or []:
         if not _call(category, "renderState", True):
-            report.append(tr("Hidden category '{}' is not transmitted.").format(_call(category, "label", "")))
+            report.append(tr("Hidden category '{}': its features are sent too, and drawn on ALIGN. Filter the layer to leave them out.").format(_call(category, "label", "")))
             continue
         base, outline = _symbol_paint(_symbol_of(category), family, report, tr("category '{}'").format(_call(category, "label", "")))
         value = _call(category, "value", None)
@@ -229,7 +232,7 @@ def _graduated(renderer, family, report):
     looks = []
     for rng in _call(renderer, "ranges", []) or []:
         if not _call(rng, "renderState", True):
-            report.append(tr("Hidden class '{}' is not transmitted.").format(_call(rng, "label", "")))
+            report.append(tr("Hidden class '{}': its features are sent too, and drawn on ALIGN. Filter the layer to leave them out.").format(_call(rng, "label", "")))
             continue
         base, outline = _symbol_paint(_symbol_of(rng), family, report, tr("class '{}'").format(_call(rng, "label", "")))
         lower, upper = _call(rng, "lowerValue", None), _call(rng, "upperValue", None)

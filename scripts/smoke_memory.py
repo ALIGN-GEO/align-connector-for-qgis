@@ -34,6 +34,7 @@ qgis_stubs.install()
 from align_connector import config  # noqa: E402
 from align_connector.panel import batch, outcome, webmap  # noqa: E402
 from align_connector.publish import memory  # noqa: E402
+from align_connector.publish import task as task_module  # noqa: E402
 
 
 def check(condition, detail):
@@ -74,7 +75,9 @@ def test_a_layer_remembers_the_item_it_became_and_forgets_it():
     check(link is not None and link.asset_id == "asset-1" and link.org_id == "org-1", "the link reads back")
     check(link.org_name == "Town GIS" and link.title == "Parcels 2026", "name and title read back")
     check(link.api_url == config.api_url(), "the deployment is recorded")
-    check(link.servable_asset_id is None, "one item, nothing else to remember")
+    check(link.servable_asset_id == "asset-1", "a map shows the item itself")
+    del layer.props[memory.KEY_SERVABLE]
+    check(memory.read(layer).servable_asset_id is None, "published before 0.8: what a map shows is not known")
     memory.remember(layer, "asset-1", "org-1", org_name="Town GIS", published_at="2026-10-09T18:00:00Z", servable_asset_id="asset-2")
     check(memory.read(layer).servable_asset_id == "asset-2", "a converted item remembers the copy a map shows")
     check(memory.describe(link) == "Already on ALIGN: published in Town GIS on 2026-10-09.", memory.describe(link))
@@ -175,12 +178,48 @@ def test_a_replacement_says_what_changed_and_a_gone_item_says_it_was_published_a
     check(refused.level == outcome.WARNING and refused.text.startswith("Only the item"), refused.text)
 
 
+def test_a_converted_item_is_kept_only_for_a_web_map_that_can_show_it():
+    """ALIGN's refusal to replace a converted item, read by the task itself."""
+
+    def opened(code, status=422, keep=True, servable="asset-2"):
+        def refuse(*_args, **_kwargs):
+            raise task_module.api.ApiError("refused", status=status, code=code)
+
+        task = types.SimpleNamespace(
+            session=None, keep_converted=keep, kept_existing=False, replaced_missing=False, asset_id=None,
+            servable_asset_id=None, isCanceled=lambda: False,
+            replace=memory.Link("asset-1", "org-1", servable_asset_id=servable),
+        )
+        export = types.SimpleNamespace(filename="o.tif", content_type="image/tiff")
+        real, task_module.api.open_replace_session = task_module.api.open_replace_session, refuse
+        try:
+            task_module.PublishLayerTask._open_replacement(task, export, 10)
+        except task_module.api.ApiError as exc:
+            return task, exc.code
+        finally:
+            task_module.api.open_replace_session = real
+        return task, None
+
+    converted = "DATASTORE_REPLACE_NEEDS_DERIVATION"
+    kept, error = opened(converted)
+    check(error is None and kept.kept_existing and (kept.asset_id, kept.servable_asset_id) == ("asset-1", "asset-2"), "kept, and shown")
+    alone, error = opened(converted, keep=False)
+    check(error == converted and not alone.kept_existing, "without a web map, the refusal is said")
+    old, error = opened(converted, servable=None)
+    check(error == converted and not old.kept_existing, "published before 0.8: never an original the map cannot draw")
+    other, error = opened("DATASTORE_REPLACE_FORMAT_MISMATCH")
+    check(error == "DATASTORE_REPLACE_FORMAT_MISMATCH" and not other.kept_existing, "another refusal stays one")
+    gone, error = opened("DATASTORE_ASSET_NOT_FOUND", status=404)
+    check(error is None and gone.replaced_missing and not gone.kept_existing, "a gone item is published anew")
+
+
 def main():
     tests = [
         test_a_layer_remembers_the_item_it_became_and_forgets_it,
         test_a_memory_from_another_deployment_reads_as_never_published,
         test_a_batch_replaces_only_in_its_own_organization_unless_asked_otherwise,
         test_a_replacement_says_what_changed_and_a_gone_item_says_it_was_published_anew,
+        test_a_converted_item_is_kept_only_for_a_web_map_that_can_show_it,
     ]
     for test in tests:
         test()

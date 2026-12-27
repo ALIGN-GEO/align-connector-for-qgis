@@ -11,13 +11,14 @@ changelog=0.8.0 (not released yet)
     A web map closer to the QGIS project, checked side by side on QGIS 3.44
     and 4.2: classified layers keep their opacity, widths, sizes and
     outlines; a polygon drawn with its outline only, or without outline,
-    stays so; hidden symbols stay hidden; on QGIS 4, "no brush" and dashed
-    lines are read right. What is simplified is named before the send:
+    stays so; a layer without symbol stays invisible; on QGIS 4, "no brush"
+    and dashed lines are read right. What is simplified is named before the send:
     hatching, dashes, scale range, blending mode, classes that differ by
     more than their colour.
-    A FlatGeobuf or GeoParquet layer that is filtered, being edited, or has
-    joined or calculated fields is sent as QGIS shows it, no longer as its
-    whole file.
+    A FlatGeobuf or GeoParquet layer that is filtered, limited to one geometry
+    type, being edited, or has joined or calculated fields is sent as the
+    layer is, no longer as its whole file.
+    A class hidden in QGIS: the plugin says that its features are sent too.
     Publishing a project again keeps its rasters on the new web map: ALIGN
     cannot replace a converted item in place, so the one it has is used, and
     the panel says so.

@@ -212,7 +212,9 @@ def vector_passthrough(source, provider, authid, valid=True, selected_only=False
         return None
     candidate, _, options = (source or "").partition("|")
     candidate = candidate.strip()
-    if "subset=" in options.lower():
+    # Only the layer's name may follow the file: any other option (a filter,
+    # one geometry type of a mixed file) shows a part of it.
+    if any(not option.strip().lower().startswith("layername=") for option in options.split("|") if option.strip()):
         return None
     entry = _PASSTHROUGH_VECTOR.get(os.path.splitext(candidate)[1].lower())
     if entry is None or crs_plan(authid, valid) != KEEP:
@@ -223,7 +225,8 @@ def vector_passthrough(source, provider, authid, valid=True, selected_only=False
 def differs_from_file(layer):
     """Whether the layer shows something else than its file: a filter, edits
     not saved, or fields the file does not hold (joined, calculated). The
-    publisher sends what QGIS shows; a hidden feature must never leave."""
+    publisher sends the layer's own features; one a filter leaves out must
+    not leave with the file."""
     if (layer.subsetString() or "").strip() or layer.isModified():
         return True
     provider = layer.dataProvider()
