@@ -84,8 +84,7 @@ layer is kept as a reference, the way ArcGIS Online keeps it: ALIGN stores the
 address, reads the service when the map opens, and reuses one item for the
 same service however many times it is published. A service whose address
 carries a key or a signature is refused: a reference never stores a credential. The
-source credit you wrote in QGIS for a service is not transmitted: add it on the
-web map when the provider asks for one.
+source credit QGIS holds for a service is not transmitted.
 
 There is no size limit in the plugin. Your organization's remaining storage is
 the limit, and it is checked **before the transfer starts** — a publish that
