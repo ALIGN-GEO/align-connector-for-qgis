@@ -45,6 +45,15 @@ def outcome_of(task, succeeded):
                 ).format(name, org, task.derivation_error),
                 getattr(task, "asset_id", None),
             )
+        if getattr(task, "kept_existing", False):
+            return Outcome(
+                INFO,
+                tr(
+                    "“{}” was kept as it is in {} on ALIGN and placed on the web map: ALIGN cannot replace a converted item "
+                    "(GeoTIFF, MBTiles) in place yet. If it changed, untick “Replace the item already on ALIGN” and publish it again."
+                ).format(name, org),
+                getattr(task, "servable_asset_id", None) or getattr(task, "asset_id", None),
+            )
         if getattr(task, "created", None) is False:
             # The same service was already registered in this organization:
             # one item, reused, as the dedup by service identity decides.

@@ -71,6 +71,17 @@ def test_tile_services_become_tile_references():
     wmts = plan("wms", "format=image/jpeg&layers=ortho&styles=default&tileMatrixSet=GoogleMapsCompatible&url=https://wmts.example/service?SERVICE=WMTS%26REQUEST=GetCapabilities")
     check(wmts.body == {"kind": "wmts", "url": "https://wmts.example/service?SERVICE=WMTS&REQUEST=GetCapabilities", "layer": "ortho", "tileMatrixSet": "GoogleMapsCompatible", "imageFormat": "image/jpeg", "style": "default"}, wmts.body)
 
+    ign = "https://data.geopf.fr/wmts?SERVICE=WMTS%26VERSION=1.0.0%26REQUEST=GetCapabilities"
+    plan_ign = plan("wms", "format=image/png&layers=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&styles=normal&tileMatrixSet=PM_0_19&url=" + ign)
+    check(plan_ign.body == {
+        "kind": "wmts", "layer": "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "imageFormat": "image/png", "minzoom": 0, "maxzoom": 19,
+        "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
+               "&STYLE=normal&TILEMATRIXSET=PM_0_19&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image%2Fpng",
+    }, plan_ign.body or plan_ign.reason)
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=2154_5cm_6_22&url=" + ign).publishable, "the IGN's Lambert-93 sets stay refused")
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=PM&url=https://other.example/wmts").publishable, "PM means nothing elsewhere")
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=PM&url=https://data.geopf.fr/private/wmts?apikey=x").publishable, "a key is never dropped in silence")
+
     lambert = plan("wms", "format=image/png&layers=grb_bsk&styles=&tileMatrixSet=BPL72VL&url=https://geo.api.vlaanderen.be/GRB/wmts")
     check(not lambert.publishable and "Web Mercator" in lambert.reason and "BPL72VL" in lambert.reason, lambert.reason)
     flanders = plan("wms", "format=image/png&layers=grb_bsk&styles=&tileMatrixSet=GoogleMapsVL&url=https://geo.api.vlaanderen.be/GRB/wmts")

@@ -130,11 +130,11 @@ def test_a_simple_fill_keeps_colour_opacity_and_outline_in_pixels():
     renderer = Stub(type="singleSymbol", symbol=symbol(fill_layer(alpha=0.5), opacity=0.8))
     result = symbology.convert(vector(2, renderer))
     check(result.summary == "single symbol", result.summary)
-    check(result.report == [], result.report)
+    check(result.report == ["The outline's opacity is not transmitted: it is drawn opaque."], result.report)
     check(result.style["renderType"] == "fill", result.style)
     check(result.style["paint"] == {"fill-color": "#1d4ed8", "fill-opacity": 0.4}, result.style["paint"])
     check(result.style["symbology"] == {"type": "simple"}, result.style["symbology"])
-    check(result.style["outline"] == {"enabled": True, "width": 1.51, "color": "#1e3a8a"}, result.style["outline"])
+    check(result.style["outline"] == {"enabled": True, "width": 1.51, "color": "#1e3a8a", "opacity": 0.8}, result.style["outline"])
 
 
 def test_a_hatched_fill_and_labels_are_reported_not_dropped():
@@ -195,7 +195,7 @@ def test_categorized_without_all_other_values_falls_back_to_neutral_grey_and_say
     renderer = Stub(type="categorizedSymbol", classAttribute="zone", categories=categories)
     result = symbology.convert(vector(2, renderer))
     check(result.summary == "categorized on zone, 2 classes", result.summary)
-    check(result.style["paint"] == {"fill-color": "#cbd5e1", "fill-opacity": 0.4}, result.style["paint"])
+    check(result.style["paint"] == {"fill-color": "#cbd5e1", "fill-opacity": 1.0}, result.style["paint"])
     check(result.style["outline"] == {"enabled": True, "width": 1.51, "color": "#1e3a8a"}, "the classes keep their outline")
     check([r["paint"]["fill-color"] for r in result.style["symbology"]["rules"]] == ["#f59e0b", "#10b981"], "classes untouched")
     check(any("neutral grey" in line for line in result.report), result.report)
@@ -289,7 +289,7 @@ def test_heatmap_cluster_null_and_unknown_renderers():
     check(result.summary == "single symbol (clustered)", result.summary)
 
     result = symbology.convert(vector(2, Stub(type="nullSymbol")))
-    check(result.style is None and any("invisible" in line for line in result.report), result.report)
+    check(result.style["paint"]["fill-opacity"] == 0.0 and any("transparent" in line for line in result.report), result.report)
 
     result = symbology.convert(vector(2, Stub(type="25dRenderer")))
     check(result.style is None and any("25dRenderer" in line for line in result.report), result.report)
@@ -350,6 +350,9 @@ def test_an_expression_label_travels_only_when_it_is_a_field():
     check("labels" not in result.style and any("rule-based" in line for line in result.report), result.report)
 
     result = symbology.convert(labelled(2, Stub(type="nullSymbol"), label_settings()))
+    check(result.style["paint"]["fill-opacity"] == 0.0 and result.style["labels"]["field"] == "nom", "labels alone: no symbol, their text kept")
+
+    result = symbology.convert(labelled(2, Stub(type="25dRenderer"), label_settings()))
     check(result.style is None and any("travel with a style" in line for line in result.report), result.report)
 
 
@@ -418,27 +421,48 @@ def test_an_svg_that_cannot_travel_is_said_before_the_send():
     check("images" in result.style, "a reference inside the file is self-contained (#527)")
 
 
+def test_a_class_never_wears_the_look_of_the_features_outside_the_classes():
+    # 0.8.0 before the fix: without an "all other values" row, every class went
+    # out 40 % opaque, and lines and points lost their width, size and stroke.
+    def categorized(geometry, symbols, other=None):
+        categories = [Stub(value=chr(65 + i), label=chr(65 + i), symbol=s, renderState=True) for i, s in enumerate(symbols)]
+        if other is not None:
+            categories.append(Stub(value="", label="other", symbol=other, renderState=True))
+        return symbology.convert(vector(geometry, Stub(type="categorizedSymbol", classAttribute="zone", categories=categories)))
+
+    def line(hex_value, width):
+        return symbol(Stub(layerType="SimpleLine", color=color(hex_value), width=width, widthUnit="MM", penStyle=1))
+
+    result = categorized(1, [line("#111111", 1.0), line("#222222", 1.0)])
+    check(result.style["paint"] == {"line-color": "#cbd5e1", "line-opacity": 1.0, "line-width": 3.78}, result.style["paint"])
+    check(not any("differ" in sentence for sentence in result.report), result.report)
+
+    def point(hex_value):
+        return symbol(Stub(layerType="SimpleMarker", color=color(hex_value), size=6.0, sizeUnit="MM", shape=8,
+                           strokeColor=color("#ffffff"), strokeWidth=0.5, strokeWidthUnit="MM"))
+
+    paint = categorized(0, [point("#111111"), point("#222222")]).style["paint"]
+    check(paint["circle-radius"] == 11.34 and paint["circle-stroke-width"] == 1.89 and paint["circle-opacity"] == 1.0, paint)
+
+    result = categorized(1, [line("#111111", 3.0), line("#222222", 1.0), line("#333333", 1.0)], other=line("#444444", 5.0))
+    check(result.style["paint"]["line-width"] == 3.78, "the width most classes share, not the 'all other values' one")
+    check(result.style["paint"]["line-color"] == "#444444", "the 'all other values' colour")
+    check(any("differ by more than their colour" in sentence for sentence in result.report), result.report)
+
+
+def test_the_layer_opacity_travels_and_its_scale_range_and_blending_are_said():
+    renderer = Stub(type="singleSymbol", symbol=symbol(fill_layer(), opacity=0.5))
+    layer = Stub(geometryType=2, renderer=renderer, labelsEnabled=False, opacity=0.4, hasScaleBasedVisibility=True, blendMode=13)
+    result = symbology.convert(layer)
+    check(result.style["paint"]["fill-opacity"] == 0.2, result.style["paint"])
+    check(result.style["outline"]["opacity"] == 0.2, result.style["outline"])
+    check(any("scale range" in sentence for sentence in result.report), result.report)
+    check(any("blending mode" in sentence for sentence in result.report), result.report)
+
+
 def main():
-    tests = [
-        test_a_simple_fill_keeps_colour_opacity_and_outline_in_pixels,
-        test_a_hatched_fill_and_labels_are_reported_not_dropped,
-        test_categorized_keeps_classes_labels_fallback_and_reports_hidden_ones,
-        test_graduated_keeps_sorted_classes_and_the_scheme,
-        test_rule_based_equalities_on_one_field_become_categories,
-        test_rule_based_with_other_expressions_degrades_and_says_so,
-        test_a_marker_keeps_size_and_stroke_and_reports_its_shape,
-        test_a_dashed_line_keeps_its_width_and_reports_the_dash,
-        test_map_units_and_too_wide_outlines_are_reported,
-        test_heatmap_cluster_null_and_unknown_renderers,
-        test_the_dialog_sentence_says_what_travels_and_what_was_simplified,
-        test_simple_labels_travel_with_size_colour_halo_and_zoom_range,
-        test_labels_follow_a_line_and_report_what_alignment_cannot_follow,
-        test_an_expression_label_travels_only_when_it_is_a_field,
-        test_an_svg_marker_travels_with_its_outline_written_and_its_fill_left_to_align,
-        test_categorized_markers_share_one_svg_and_differing_ones_are_reported,
-        test_an_svg_fill_travels_as_a_pattern_written_and_sized_as_qgis_draws_it,
-        test_an_svg_that_cannot_travel_is_said_before_the_send,
-    ]
+    # Every test of the file: a hand-kept list had left two of them out.
+    tests = [test for name, test in globals().items() if name.startswith("test_")]
     for test in tests:
         test()
         print("ok  {}".format(test.__name__))

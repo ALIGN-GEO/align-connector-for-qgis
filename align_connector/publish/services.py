@@ -10,6 +10,7 @@ Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 import re
+from urllib.parse import quote
 
 from ..i18n import tr
 from .uri import parse
@@ -30,6 +31,10 @@ _HTTP = ("http://", "https://")
 
 #: The same heuristic as the server (`WEB_MERCATOR_TMS`): the Map builder draws Web Mercator matrix sets only.
 _WEB_MERCATOR = re.compile(r"3857|900913|googlemaps|webmercator|worldwebmercator", re.IGNORECASE)
+
+#: The IGN's WMTS and its Web Mercator matrix sets: ``PM``, or ``PM_0_19`` with its zoom range.
+_GEOPLATEFORME = "https://data.geopf.fr/"
+_GEOPLATEFORME_PM = re.compile(r"^PM(?:_(?P<min>\d+)_(?P<max>\d+))?$")
 
 #: Query parameters that are a credential: a reference never carries one.
 _KEY_PARAMS = ("key", "api_key", "apikey", "access_token", "token")
@@ -149,6 +154,9 @@ def _wms(decoded):
     if matrix_set:
         if not layers:
             return ServicePlan(reason=tr("The WMTS layer name is missing from the layer source."))
+        geoplateforme = _geoplateforme_template(url, layers[0], styles, matrix_set, image_format)
+        if geoplateforme is not None:
+            return geoplateforme
         if not _WEB_MERCATOR.search(matrix_set):
             return ServicePlan(
                 reason=tr("The Map builder renders Web Mercator tile matrix sets only, not “{}”. Add the layer with its Web Mercator matrix set.").format(matrix_set)
@@ -167,6 +175,23 @@ def _wms(decoded):
     if version:
         body["version"] = version
     return ServicePlan(body, notes=[tr("Published as a live reference to the WMS service, drawn in Web Mercator; no images are copied.")])
+
+
+def _geoplateforme_template(url, layer, styles, matrix_set, image_format):
+    """The IGN's WMTS (Géoplateforme, France): its ``PM`` matrix sets are the
+    Web Mercator grid with plain zoom numbers, under a name that does not say
+    so. ALIGN takes a WMTS whose address is already the tile template."""
+    match = _GEOPLATEFORME_PM.match(matrix_set)
+    if match is None or not url.lower().startswith(_GEOPLATEFORME) or address_refusal(url):
+        return None
+    template = (
+        "{}?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER={}&STYLE={}&TILEMATRIXSET={}"
+        "&TILEMATRIX={{z}}&TILEROW={{y}}&TILECOL={{x}}&FORMAT={}"
+    ).format(url.split("?")[0], quote(layer), quote(styles[0] if styles else ""), quote(matrix_set), quote(image_format, safe=""))
+    body = {"kind": "wmts", "url": template, "layer": layer, "imageFormat": image_format}
+    if match.group("min") is not None:
+        body.update(minzoom=int(match.group("min")), maxzoom=int(match.group("max")))
+    return ServicePlan(body, notes=[tr("Published as a live reference to the WMTS service (Web Mercator tile matrix sets only); no tiles are copied.")])
 
 
 def _wfs(decoded):

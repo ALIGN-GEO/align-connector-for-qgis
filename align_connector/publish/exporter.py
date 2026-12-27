@@ -196,23 +196,38 @@ def reprojection_notice(authid, valid=True):
     return None
 
 
-def vector_passthrough(source, provider, authid, valid=True, selected_only=False):
+def vector_passthrough(source, provider, authid, valid=True, selected_only=False, altered=False):
     """The layer's own file, when it can leave as it is. Pure.
 
-    Three conditions, each one a reason to rewrite otherwise: an OGR file in a
+    Four conditions, each one a reason to rewrite otherwise: an OGR file in a
     format the viewer reads untouched; already in WGS 84 (the viewer's FGB
     door never reprojects, TCK-2199); the whole layer (a selection is a
-    subset, not the file).
+    subset, not the file); and a layer that says what its file says
+    (``altered``): a filter, edits not saved yet, joined or calculated fields
+    make the file more, or less, than what the publisher sees.
 
     :returns: ``(path, extension, content_type)`` or ``None``
     """
-    if selected_only or (provider or "").lower() != "ogr":
+    if selected_only or altered or (provider or "").lower() != "ogr":
         return None
-    candidate = (source or "").split("|")[0].strip()
+    candidate, _, options = (source or "").partition("|")
+    candidate = candidate.strip()
+    if "subset=" in options.lower():
+        return None
     entry = _PASSTHROUGH_VECTOR.get(os.path.splitext(candidate)[1].lower())
     if entry is None or crs_plan(authid, valid) != KEEP:
         return None
     return candidate, entry[0], entry[1]
+
+
+def differs_from_file(layer):
+    """Whether the layer shows something else than its file: a filter, edits
+    not saved, or fields the file does not hold (joined, calculated). The
+    publisher sends what QGIS shows; a hidden feature must never leave."""
+    if (layer.subsetString() or "").strip() or layer.isModified():
+        return True
+    provider = layer.dataProvider()
+    return provider is not None and layer.fields().names() != provider.fields().names()
 
 
 def passthrough_source_of(layer, selected_only=False):
@@ -220,7 +235,8 @@ def passthrough_source_of(layer, selected_only=False):
     crs = layer.crs()
     provider = layer.dataProvider()
     ready = vector_passthrough(
-        layer.source(), provider.name() if provider is not None else "", crs.authid(), crs.isValid(), selected_only
+        layer.source(), provider.name() if provider is not None else "", crs.authid(), crs.isValid(), selected_only,
+        altered=differs_from_file(layer),
     )
     if ready is None or not os.path.isfile(ready[0]):
         return None

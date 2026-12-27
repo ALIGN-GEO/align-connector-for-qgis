@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 """
 import math
 import re
+from collections import Counter
 from contextlib import suppress
 
 from ..i18n import tr
@@ -103,6 +104,7 @@ def convert(layer):
         return Conversion(None, None, [tr("No renderer: the layer takes ALIGN's default style.")])
 
     style, summary = _convert_renderer(renderer, family, report)
+    _layer_rendering(layer, style, family, report)
     labels = _labels(layer, family, report) if _labels_enabled(layer) else None
     images = _images(renderer, family, report)
     if style is None:
@@ -117,6 +119,25 @@ def convert(layer):
         style["labels"] = labels
         parts.append(tr("labels on {}").format(labels["field"]))
     return Conversion(style, ", ".join(parts), report)
+
+
+def _layer_rendering(layer, style, family, report):
+    """What the layer itself adds to its symbols: its opacity, carried in the
+    paint; its scale range and blending, which stay in QGIS and are said."""
+    opacity = _call(layer, "opacity", 1.0)
+    if isinstance(opacity, (int, float)) and opacity < 1.0 and style is not None:
+        paint = style["paint"]
+        key = _opacity_key(family)
+        paint[key] = round(paint.get(key, 1.0) * max(float(opacity), 0.0), 3)
+        if style.get("outline", {}).get("enabled"):
+            style["outline"]["opacity"] = round(style["outline"].get("opacity", 1.0) * max(float(opacity), 0.0), 3)
+    if style is not None and style.get("outline", {}).get("opacity", 1.0) < 1.0:
+        report.append(tr("The outline's opacity is not transmitted: it is drawn opaque."))
+    if _call(layer, "hasScaleBasedVisibility", False):
+        report.append(tr("The layer's scale range is not transmitted: it shows at every zoom level."))
+    blend = _call(layer, "blendMode", 0)
+    if _enum(blend) not in (0, None):
+        report.append(tr("The layer's blending mode is not transmitted."))
 
 
 # ---------------------------------------------------------------------------
@@ -157,8 +178,12 @@ def _convert_renderer(renderer, family, report):
         return _convert_renderer(_call(renderer, "embeddedRenderer"), family, report)
 
     if kind == "nullSymbol":
-        report.append(tr("No symbol in QGIS (the layer is invisible there): it takes ALIGN's default style."))
-        return None, None
+        # Invisible, not default: a layer often has no symbol to show its labels alone.
+        report.append(tr("No symbol in QGIS: the layer is transparent on ALIGN too, only its labels show."))
+        paint = {_color_key(family): "#cbd5e1", _opacity_key(family): 0.0}
+        if family == "circle":
+            paint["circle-stroke-width"] = 0.0
+        return _style(family, paint, None, {"type": "simple"}), tr("no symbol")
 
     report.append(tr("Renderer '{}' has no web equivalent: the layer takes ALIGN's default style.").format(kind or tr("unknown")))
     return None, None
@@ -168,6 +193,7 @@ def _categorized(renderer, family, report):
     attribute = (_call(renderer, "classAttribute", "") or "").strip()
     key = _color_key(family)
     rules = []
+    looks = []
     fallback = None
     for category in _call(renderer, "categories", []) or []:
         if not _call(category, "renderState", True):
@@ -177,8 +203,9 @@ def _categorized(renderer, family, report):
         value = _call(category, "value", None)
         if value is None or value == "":
             # QGIS's "all other values" row: the colour everything else takes.
-            fallback = (base, outline)
+            fallback = base[key]
             continue
+        looks.append((base, outline))
         label = _call(category, "label", "") or ""
         for one in (value if isinstance(value, (list, tuple)) else [value]):
             rule = {"value": one, "paint": {key: base[key]}}
@@ -190,9 +217,7 @@ def _categorized(renderer, family, report):
         first = _first_symbol(renderer)
         base, outline = _symbol_paint(first, family, report, tr("the symbol"))
         return _style(family, base, outline, {"type": "simple"}), tr("single symbol")
-    if fallback is None:
-        fallback = _neutral_fallback(_first_symbol(renderer), family, report, tr("the first category"))
-    base, outline = fallback
+    base, outline = _shared_look(looks, fallback, family, report)
     symbology = {"type": "categorized", "attribute": attribute, "rules": rules}
     return _style(family, base, outline, symbology), tr("categorized on {}, {} classes").format(attribute, len(rules))
 
@@ -201,13 +226,16 @@ def _graduated(renderer, family, report):
     attribute = (_call(renderer, "classAttribute", "") or "").strip()
     key = _color_key(family)
     rules = []
+    looks = []
     for rng in _call(renderer, "ranges", []) or []:
         if not _call(rng, "renderState", True):
+            report.append(tr("Hidden class '{}' is not transmitted.").format(_call(rng, "label", "")))
             continue
         base, outline = _symbol_paint(_symbol_of(rng), family, report, tr("class '{}'").format(_call(rng, "label", "")))
         lower, upper = _call(rng, "lowerValue", None), _call(rng, "upperValue", None)
         if not isinstance(lower, (int, float)) or not isinstance(upper, (int, float)) or upper <= lower:
             continue
+        looks.append((base, outline))
         rule = {"range": [float(lower), float(upper)], "paint": {key: base[key]}}
         label = _call(rng, "label", "") or ""
         if label:
@@ -217,11 +245,12 @@ def _graduated(renderer, family, report):
         report.append(tr("Graduated renderer without usable classes: the first symbol applies to everything."))
         base, outline = _symbol_paint(_first_symbol(renderer), family, report, tr("the symbol"))
         return _style(family, base, outline, {"type": "simple"}), tr("single symbol")
-    if _is_size_method(_call(renderer, "graduatedMethod", None)):
+    by_size = _is_size_method(_call(renderer, "graduatedMethod", None))
+    if by_size:
         report.append(tr("Graduated by size: the classes keep their colours, the sizes do not vary on the web."))
+    lowest = min(range(len(rules)), key=lambda i: rules[i]["range"][0])
+    base, outline = _shared_look(looks, rules[lowest]["paint"][key], family, report, said=by_size)
     rules.sort(key=lambda r: r["range"][0])
-    ranges = _call(renderer, "ranges", []) or []
-    base, outline = _symbol_paint(_symbol_of(ranges[0]) if ranges else None, family, report, tr("the first class"))
     symbology = {"type": "graduated", "attribute": attribute, "interpolation": "step", "classCount": len(rules), "rules": rules}
     method = _call(_call(renderer, "classificationMethod", None), "id", None)
     if method in _SCHEMES:
@@ -237,6 +266,7 @@ def _rule_based(renderer, family, report):
     key = _color_key(family)
     field = None
     rules = []
+    looks = []
     fallback = None
     convertible = bool(children)
     for rule in children:
@@ -249,8 +279,9 @@ def _rule_based(renderer, family, report):
             break
         base, outline = _symbol_paint(symbol, family, report, tr("rule '{}'").format(_call(rule, "label", "")))
         if _call(rule, "isElse", False):
-            fallback = (base, outline)
+            fallback = base[key]
             continue
+        looks.append((base, outline))
         match = _EQUALITY.match(_call(rule, "filterExpression", "") or "")
         if not match:
             convertible = False
@@ -268,9 +299,7 @@ def _rule_based(renderer, family, report):
             entry["label"] = label
         rules.append(entry)
     if convertible and field and rules:
-        if fallback is None:
-            fallback = _neutral_fallback(_symbol_of(children[0]), family, report, tr("the first rule"))
-        base, outline = fallback
+        base, outline = _shared_look(looks, fallback, family, report)
         report.append(tr("Rule-based renderer transmitted as categories on '{}'.").format(field))
         return _style(family, base, outline, {"type": "categorized", "attribute": field, "rules": rules}), \
             tr("categorized on {}, {} classes").format(field, len(rules))
@@ -282,23 +311,38 @@ def _rule_based(renderer, family, report):
     return _style(family, base, outline, {"type": "simple"}), tr("single symbol")
 
 
-#: What a feature outside every category or rule looks like on ALIGN when the
-#: renderer has no "all other values" row (TCK-2220): a light, translucent
-#: grey that belongs to no class. QGIS hides such a feature; the viewer's
-#: engine draws it with the layer's base paint, so that paint must not be a
-#: class's colour, or the feature passes for a member of that class.
-NEUTRAL_FALLBACK = ("#cbd5e1", 0.4)
+#: The colour of a feature outside every category or rule when the renderer has
+#: no "all other values" row (TCK-2220): a light grey that belongs to no class.
+#: QGIS hides such a feature; the viewer's engine draws it with the layer's base
+#: paint, so that paint must not be a class's colour, or the feature passes for
+#: a member of that class.
+NEUTRAL_FALLBACK = "#cbd5e1"
 
 
-def _neutral_fallback(first_symbol, family, report, what):
-    """The base paint when nothing says what an unclassified feature looks
-    like: neutral grey, with the first class's outline (the outline is the
-    layer's, shared by every class, and the first class is as good a source
-    as any). Says so in the report."""
-    _, outline = _symbol_paint(first_symbol, family, report, what)
-    colour, opacity = NEUTRAL_FALLBACK
-    report.append(tr("Features outside every category are drawn in neutral grey (QGIS would hide them)."))
-    return {_color_key(family): colour, _opacity_key(family): opacity}, outline
+def _shared_look(looks, fallback, family, report, said=False):
+    """The layer's base paint and outline under its classes.
+
+    On ALIGN a class has its colour and nothing else: opacity, width, size and
+    outline belong to the layer, and every class wears them. They come from the
+    look most classes share, never from the "all other values" row nor from a
+    made-up one, and the classes that differ are said.
+
+    :param looks: ``(paint, outline)`` of each class sent
+    :param fallback: the colour of the features outside every class, or
+        ``None`` when QGIS hides them
+    :param said: the renderer already reported that its classes vary
+    """
+    key = _color_key(family)
+    shared = [({k: v for k, v in paint.items() if k != key}, outline) for paint, outline in looks]
+    signatures = [repr((sorted(paint.items()), sorted((outline or {}).items()))) for paint, outline in shared]
+    counts = Counter(signatures)
+    paint, outline = shared[signatures.index(counts.most_common(1)[0][0])]
+    if len(counts) > 1 and not said:
+        report.append(tr("The classes differ by more than their colour (opacity, width, size or outline): on ALIGN they all take the most common one."))
+    if fallback is None:
+        fallback = NEUTRAL_FALLBACK
+        report.append(tr("Features outside every category are drawn in neutral grey (QGIS would hide them)."))
+    return dict(paint, **{key: fallback}), outline
 
 
 # ---------------------------------------------------------------------------
@@ -314,10 +358,19 @@ def _symbol_paint(symbol, family, report, what):
         return {key: "#3b82f6", opacity_key: 1.0}, None
 
     layers = list(_call(symbol, "symbolLayers", []) or [])
-    layer = _pick_layer(layers)
+    # A polygon drawn with a line layer: that layer is its outline, not its fill.
+    border = None
+    if family == "fill":
+        border = next((one for one in layers if _call(one, "layerType", "") == "SimpleLine"), None)
+        inside = [one for one in layers if _call(one, "layerType", "") != "SimpleLine"]
+        if border is not None and not inside:
+            if len(layers) > 1:
+                report.append(tr("{}: {} symbol layers, only one is kept.").format(_cap(what), len(layers)))
+            return {key: "#cbd5e1", opacity_key: 0.0}, _outline_of(border, report, what, float(_call(symbol, "opacity", 1.0)))
+        layers = inside
+    layer = _pick_layer(layers, family)
     if len(layers) > 1:
-        report.append(tr("{}: {} symbol layers, only the {} one is kept.").format(
-            _cap(what), len(layers), tr("simple") if layer is not layers[0] else tr("bottom")))
+        report.append(tr("{}: {} symbol layers, only one is kept.").format(_cap(what), len(layers)))
     layer_type = _call(layer, "layerType", "") if layer is not None else ""
     # An SVG marker or pattern travels as an image; `_images` says so when it cannot.
     if layer is not None and layer_type not in _FAITHFUL_LAYER_TYPES and layer_type != _SVG_LAYER_TYPES.get(family):
@@ -333,14 +386,21 @@ def _symbol_paint(symbol, family, report, what):
     outline = None
 
     if family == "fill":
-        if layer is not None and layer_type == "SimpleFill" and _call(layer, "brushStyle", 1) == 0:
+        if layer is not None and layer_type == "SimpleFill" and _enum(_call(layer, "brushStyle", 1)) == 0:
             base[opacity_key] = 0.0
             report.append(tr("{}: no brush, the polygon is transparent.").format(_cap(what)))
-        outline = _outline_of(layer, report, what)
+        elif layer_type == "SimpleFill" and _enum(_call(layer, "brushStyle", 1)) not in (1, None):
+            report.append(tr("{}: hatching not transmitted, plain fill.").format(_cap(what)))
+        outline = _outline_of(layer, report, what, float(symbol_opacity))
+        if border is not None:
+            if outline is None:
+                outline = _outline_of(border, report, what, float(symbol_opacity))
+            else:
+                report.append(tr("{}: several outlines, only one is kept.").format(_cap(what)))
     elif family == "line":
         width = _px(_call(layer, "width", 0.26), _call(layer, "widthUnit", "mm"), report, tr("{} width").format(what))
         base["line-width"] = round(max(width, 0.5), 2)
-        if layer is not None and _call(layer, "penStyle", 1) not in (1, None):
+        if layer is not None and _enum(_call(layer, "penStyle", 1)) not in (1, None):
             report.append(tr("{}: dash pattern not transmitted, solid line.").format(_cap(what)))
     else:
         size = _px(_call(layer, "size", 2.0), _call(layer, "sizeUnit", "mm"), report, tr("{} size").format(what))
@@ -348,27 +408,33 @@ def _symbol_paint(symbol, family, report, what):
         if layer_type == "SimpleMarker" and not _is_circle(_call(layer, "shape", None)):
             report.append(tr("{}: marker shape rendered as a circle.").format(_cap(what)))
         stroke = _hex(_call(layer, "strokeColor", None))
-        if stroke:
+        if stroke and _enum(_call(layer, "strokeStyle", 1)) != 0:
             base["circle-stroke-color"] = stroke[0]
             base["circle-stroke-width"] = round(_px(_call(layer, "strokeWidth", 0.0), _call(layer, "strokeWidthUnit", "mm"), report, tr("{} stroke").format(what)), 2)
     return base, outline
 
 
-def _outline_of(layer, report, what):
-    if layer is None or _call(layer, "strokeStyle", 1) == 0:
+def _outline_of(layer, report, what, symbol_opacity=1.0):
+    """The outline of a polygon: a fill's stroke, or the line layer that draws it."""
+    is_line = _call(layer, "layerType", "") == "SimpleLine"
+    names = ("penStyle", "color", "width", "widthUnit") if is_line else ("strokeStyle", "strokeColor", "strokeWidth", "strokeWidthUnit")
+    if layer is None or _enum(_call(layer, names[0], 1)) == 0:
         return None
-    stroke = _hex(_call(layer, "strokeColor", None))
-    width = _px(_call(layer, "strokeWidth", 0.26), _call(layer, "strokeWidthUnit", "mm"), report, tr("{} outline").format(what))
+    stroke = _hex(_call(layer, names[1], None))
+    if stroke is None:
+        return None  # a gradient or a pattern has no stroke of its own
+    width = _px(_call(layer, names[2], 0.26), _call(layer, names[3], "mm"), report, tr("{} outline").format(what))
     if width <= 0:
         return None
     if width > _OUTLINE_MAX_WIDTH:
         report.append(tr("{}: outline width reduced to {} px (ALIGN's maximum).").format(_cap(what), int(_OUTLINE_MAX_WIDTH)))
         width = _OUTLINE_MAX_WIDTH
-    outline = {"enabled": True, "width": round(width, 2)}
-    if stroke:
-        outline["color"] = stroke[0]
-        if stroke[1] < 1.0:
-            outline["opacity"] = round(stroke[1], 3)
+    if _enum(_call(layer, names[0], 1)) not in (1, None):
+        report.append(tr("{}: dashed outline not transmitted, solid outline.").format(_cap(what)))
+    outline = {"enabled": True, "width": round(width, 2), "color": stroke[0]}
+    opacity = round(stroke[1] * symbol_opacity, 3)
+    if opacity < 1.0:
+        outline["opacity"] = opacity
     return outline
 
 
@@ -389,8 +455,15 @@ def _color_of(layer, symbol, family, report, what):
     return "#3b82f6", 1.0
 
 
-def _pick_layer(layers):
-    """The symbol layer whose look is sent: the first faithful one, else the bottom one."""
+def _pick_layer(layers, family):
+    """The symbol layer whose look is sent: the first faithful one, else the
+    bottom one. For a line, the topmost solid one: a road drawn yellow over a
+    wider black casing is a yellow road, and a railway's white dashes over a
+    black line leave the black line."""
+    if family == "line":
+        for layer in reversed(layers):
+            if _call(layer, "layerType", "") == "SimpleLine" and _enum(_call(layer, "penStyle", 1)) in (1, None):
+                return layer
     for layer in layers:
         if _call(layer, "layerType", "") in _FAITHFUL_LAYER_TYPES:
             return layer
@@ -693,6 +766,10 @@ def _style(family, base, outline, symbology):
     style = {"renderType": family, "paint": base, "symbology": symbology}
     if outline:
         style["outline"] = outline
+    elif family == "fill":
+        # Said, not left out: a polygon without an outline block takes ALIGN's
+        # default blue one.
+        style["outline"] = {"enabled": False, "width": 0, "color": base[_color_key(family)]}
     return style
 
 
@@ -725,9 +802,16 @@ def _data_defined(layer):
     return bool(_call(properties, "hasActiveProperties", False)) if properties is not None else False
 
 
+def _enum(value):
+    """The number behind a Qt enum: PyQt6 (QGIS 4) hands a member that equals no number."""
+    return getattr(value, "value", value)
+
+
 def _hex(color):
-    """``(hex, alpha)`` of a QColor-like, or ``None`` when there is no colour."""
-    if color is None:
+    """``(hex, alpha)`` of a QColor-like, or ``None`` when there is no colour.
+    An accessor a symbol layer does not implement answers an invalid colour,
+    whose name reads as black."""
+    if color is None or not _call(color, "isValid", True):
         return None
     name = _call(color, "name", None)
     if not isinstance(name, str):

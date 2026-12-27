@@ -22,20 +22,23 @@ from ..i18n import tr
 
 #: Custom-property keys, namespaced so they never collide with another plugin's.
 KEY_ASSET = "align/assetId"
+#: The display-ready copy of a converted item, when ALIGN made it a second item.
+KEY_SERVABLE = "align/servableAssetId"
 KEY_ORG = "align/orgId"
 KEY_ORG_NAME = "align/orgName"
 KEY_API = "align/apiUrl"
 KEY_TITLE = "align/title"
 KEY_PUBLISHED_AT = "align/publishedAt"
 
-_KEYS = (KEY_ASSET, KEY_ORG, KEY_ORG_NAME, KEY_API, KEY_TITLE, KEY_PUBLISHED_AT)
+_KEYS = (KEY_ASSET, KEY_SERVABLE, KEY_ORG, KEY_ORG_NAME, KEY_API, KEY_TITLE, KEY_PUBLISHED_AT)
 
 
 class Link(object):
     """The item a layer was published as."""
 
-    def __init__(self, asset_id, org_id, org_name=None, api_url=None, title=None, published_at=None):
+    def __init__(self, asset_id, org_id, org_name=None, api_url=None, title=None, published_at=None, servable_asset_id=None):
         self.asset_id = asset_id
+        self.servable_asset_id = servable_asset_id
         self.org_id = org_id
         self.org_name = org_name
         self.api_url = api_url
@@ -43,13 +46,14 @@ class Link(object):
         self.published_at = published_at
 
 
-def remember(layer, asset_id, org_id, org_name=None, title=None, published_at=None):
+def remember(layer, asset_id, org_id, org_name=None, title=None, published_at=None, servable_asset_id=None):
     """Write the link on the layer. Overwrites a previous one: a layer is one
     item, the last it was published or replaced as."""
     setter = getattr(layer, "setCustomProperty", None)
     if not callable(setter):
         return
     setter(KEY_ASSET, asset_id)
+    setter(KEY_SERVABLE, servable_asset_id or "")
     setter(KEY_ORG, org_id)
     setter(KEY_ORG_NAME, org_name or "")
     setter(KEY_API, config.api_url())
@@ -78,6 +82,7 @@ def read(layer):
         api_url=api_url,
         title=_text(getter(KEY_TITLE, "")) or None,
         published_at=_text(getter(KEY_PUBLISHED_AT, "")) or None,
+        servable_asset_id=_text(getter(KEY_SERVABLE, "")) or None,
     )
 
 

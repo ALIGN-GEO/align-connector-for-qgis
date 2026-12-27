@@ -386,6 +386,7 @@ class AlignConnectorPlugin:
                     replace=request.plan.replace,
                     as_service=getattr(request.plan, "as_service", False),
                     joins_service=batch.one_service_title,
+                    keep_converted=bool(batch.web_map_name),
                 )
             task.taskCompleted.connect(lambda t=task: self._on_publish_finished(t, True))
             task.taskTerminated.connect(lambda t=task: self._on_publish_finished(t, False))
@@ -524,6 +525,8 @@ class AlignConnectorPlugin:
             # A feature service is edited in place, never replaced by a new
             # file: the layer must not offer to replace it next time.
             return
+        if getattr(task, "kept_existing", False):
+            return  # nothing was sent: the memory is still right
         layer = QgsProject.instance().mapLayer(layer_id)
         if layer is None:
             return
@@ -534,6 +537,7 @@ class AlignConnectorPlugin:
             org_name=task.org_name,
             title=task.asset_name,
             published_at=utc_now(),
+            servable_asset_id=getattr(task, "servable_asset_id", None),
         )
 
     def _on_publish_finished(self, task, succeeded):

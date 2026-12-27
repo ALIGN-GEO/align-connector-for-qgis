@@ -195,6 +195,7 @@ class PublishLayerAlgorithm(QgsProcessingAlgorithm):
                 org_name=self._org["name"],
                 title=task.asset_name,
                 published_at=utc_now(),
+                servable_asset_id=task.servable_asset_id,
             )
         return {}
 

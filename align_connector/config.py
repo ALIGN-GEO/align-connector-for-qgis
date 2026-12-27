@@ -85,7 +85,7 @@ def client_endpoint():
     Used by the settings screen to answer three questions at once: the address
     resolves, it is an ALIGN, and this plugin is allowlisted on it.
     """
-    return "{}/api/v1/oauth/clients/{}".format(api_url(), CLIENT_ID)
+    return "{}/api/v1/oauth/client?client_id={}".format(api_url(), CLIENT_ID)
 
 
 def token_endpoint():

@@ -2,14 +2,14 @@
 
 Publish QGIS layers to your [ALIGN](https://aligngeo.com) organization's Datastore — vector and raster — without leaving QGIS.
 
-> **Status: early development, not yet distributed.** Signing in and publishing vector and raster layers are implemented and proven end to end against a live ALIGN account. Browsing your Datastore from QGIS comes next.
+> **Status: beta.** Publishing layers and a whole project as a web map is proven end to end on QGIS 3.44 (Qt5) and 4.2 (Qt6). See [What you can publish](#what-you-can-publish) for what travels, what is simplified, and what does not.
 
 ## What it does
 
 You work in QGIS. Your data belongs in ALIGN, where your team consumes it and your web maps are built from it. Today that means exporting a file and uploading it through a browser. This plugin removes that round trip:
 
 1. **Sign in once** — the plugin opens your browser, you approve, and it comes back with a token. No password, no API key to copy, nothing to paste. The consent page names the organizations the plugin will act in; you choose one in the panel afterwards. While the browser waits, the panel offers **Copy link** (finish in another browser) and **Cancel**; clicking Sign in again starts afresh. QGIS keeps the connection in its own password store, which asks for QGIS's master password: tick “Store master password in your password manager” when QGIS asks, so the system remembers it.
-2. **Open the ALIGN panel** — tick one layer, several, or the whole project, pick an organization, publish. Each layer becomes its own publication: the panel's Activity view shows every one of them progressing, then what ALIGN made of it, with a link to the item. A layer's context menu offers the same entry for just that layer. Tick “Also create a web map” and, once every layer has landed, ALIGN assembles a web map of them in the Layers panel's order, with their visibility, their style and the view your canvas showed, ready to open in the Map builder. A layer the Map builder cannot show (a mesh, a point cloud, a WMS or XYZ connection, a table without geometry, curved geometries) is listed greyed with the reason, never silently skipped.
+2. **Open the ALIGN panel** — tick one layer, several, or the whole project, pick an organization, publish. Each layer becomes its own publication: the panel's Activity view shows every one of them progressing, then what ALIGN made of it, with a link to the item. A layer's context menu offers the same entry for just that layer. Tick “Also create a web map” and, once every layer has landed, ALIGN assembles a web map of them in the Layers panel's order, with their visibility, their style and the view your canvas showed, ready to open in the Map builder. A layer the Map builder cannot show (a mesh, a local point cloud, a table without geometry, curved geometries) is listed greyed with the reason, never silently skipped.
 
 3. **Publish again, in place** — a layer you published remembers the item it became (in the project file, so it survives closing QGIS). Correct the layer, publish again: the panel offers to **replace** the item, same identifier, so every web map that shows it shows the new version; the previous version is kept on ALIGN, and the fields that were added, removed or retyped are named. Untick to publish a new item instead.
 
@@ -28,8 +28,8 @@ Your ALIGN role decides what you may do. The plugin never grants access: it carr
 | Your layer | What is sent | What ALIGN stores |
 |---|---|---|
 | Any vector layer QGIS can read | FlatGeobuf (GeoJSON where the driver is missing), in WGS 84 | one layer, served as it is |
-| A vector layer read from a FlatGeobuf or GeoParquet file already in WGS 84 | that file, byte for byte | the same file, served as it is |
-| A vector tile layer read from a PMTiles or MBTiles archive on disk | that archive, byte for byte | the PMTiles (an MBTiles is converted on arrival) |
+| A vector layer read from a FlatGeobuf or GeoParquet file already in WGS 84, shown whole | that file, byte for byte | the same file, served as it is |
+| A vector tile layer read from an MBTiles archive on disk | that archive, byte for byte | a PMTiles, converted on arrival |
 | A raster already stored as a GeoTIFF | that file, byte for byte | a Cloud-Optimized GeoTIFF, prepared on arrival |
 | A raster read from an MBTiles archive | that archive, byte for byte | the PMTiles; the Map builder shows vector tile archives only, so far |
 | Any other raster GDAL can read | a compressed GeoTIFF written for the occasion | a Cloud-Optimized GeoTIFF |
@@ -43,16 +43,38 @@ What the Map builder's Add Data offers, and what becomes of it from QGIS:
 |---|---|
 | Vector, Delimited text, CAD (DXF), GPX, OSM PBF | a QGIS vector layer: FlatGeobuf in WGS 84 (DWG is not read by QGIS; an OSM PBF is one layer per geometry family) |
 | Raster | a GeoTIFF as it is, or one written from the layer; Cloud-Optimized on arrival |
-| FlatGeobuf, GeoParquet | the file as it is when already in WGS 84, else FlatGeobuf in WGS 84 |
+| FlatGeobuf, GeoParquet | the file as it is when already in WGS 84 and shown whole (no filter, no unsaved edit, no joined or calculated field), else FlatGeobuf in WGS 84 |
 | MBTiles | the archive as it is; converted to PMTiles on arrival (raster tiles are stored but not shown yet) |
-| PMTiles | a local archive as it is; a remote one as a live reference |
-| XYZ, WMS, WMTS, WFS, OGC Vector Tiles, ArcGIS | a live reference (WMTS: Web Mercator tile matrix sets; vector tiles: the layers QGIS styles) |
+| PMTiles | a remote archive as a live reference. QGIS 3.44 and 4.2 open a local one as a plain vector layer, cut at the tile edges: upload that file from the ALIGN web application |
+| XYZ, WMS, WMTS, WFS, OGC Vector Tiles, ArcGIS | a live reference (WMTS: Web Mercator tile matrix sets, the French Geoplateforme included; vector tiles: the layers QGIS styles) |
 | GeoRSS | a QGIS vector layer: a FlatGeobuf snapshot of the feed |
 | NetCDF / HDF, Zarr | one variable written as a GeoTIFF (every time step a band), Cloud-Optimized on arrival |
 | LiDAR, 3D Tiles | a live reference when the layer reads a URL; a local file cannot be published |
 | Video, Deck.gl, Splatting, 3D Model (glTF), DuckDB | no QGIS counterpart: added from the ALIGN web application |
 
-The list grows as each format is proven end to end rather than merely wired up.
+**Proven end to end** (published from a real QGIS, the file ALIGN received read back and compared): GeoPackage, Shapefile, GeoJSON, FlatGeobuf, GeoParquet, GML, KML/KMZ, GPX, MapInfo TAB, File Geodatabase, SpatiaLite, CSV with X/Y, PostGIS, memory and virtual layers; GeoTIFF, COG, JPEG and PNG with a world file, JPEG 2000, ASCII grid, IMG, VRT, NetCDF, GeoPackage raster; vector MBTiles; and, as live references, WMS, WMTS and WFS seen drawn on the web map (an XYZ service is registered; its tiles were not checked there). The other lines of the table follow from the code and are not proven yet. Reading GeoParquet needs a QGIS whose GDAL has the Parquet driver.
+
+### What the style keeps
+
+| In QGIS | On the ALIGN web map |
+|---|---|
+| Single symbol: fill, line or circle, colour, width, size, outline, opacity | kept |
+| Outline only, no outline, no symbol | kept |
+| Categorized, and rules that test one field for equality | kept: classes and colours, with one common width, size, opacity and outline |
+| Graduated by colour | kept: colours by class |
+| SVG marker, SVG fill (up to 256 KB, no script, no external file) | kept |
+| Labels from one field: size, colour, buffer, placement, scale range | kept |
+| Clusters, heatmap | kept, with the web map's own ramp for the heatmap |
+| Graduated by size | simplified: one size |
+| Dashed line, hatching, line pattern, gradient | simplified: solid line, plain fill |
+| Square, triangle, font marker | simplified: circle |
+| Several symbol layers | simplified: one is kept |
+| Other rules (comparison, scale), expressions, data-defined properties | not transmitted |
+| Label expression, rule-based labels, label font | not transmitted |
+| Layer scale range, blending mode, outline opacity | not transmitted |
+| Raster styling | not transmitted: the raster's own values are displayed |
+
+What is simplified or left out is listed before the send, layer by layer. One difference to know: QGIS hides a feature that matches no class, the web map draws it in neutral grey.
 
 Two things are worth knowing before you send a raster. ALIGN prepares it for
 display when it arrives; **if that preparation has to reproject your data, your
@@ -79,7 +101,7 @@ result = processing.run("align:publishlayer", {
 print(result["ASSET_ID"], result["ALIGN_URL"])
 ```
 
-The organization is given by name or id; a wrong one is refused with the list of yours. A service layer is refused with a pointer to the panel, which registers it as a reference. `REPLACE` (on by default) replaces the item the layer was published as, when it lives in that organization; off, every run makes a new item.
+The organization is given by name or id; a wrong one is refused with the list of yours. A service layer is refused with a pointer to the panel, which registers it as a reference. `REPLACE` (on by default) replaces the item the layer was published as, when it lives in that organization; off, every run makes a new item. A raster ALIGN converted on arrival cannot be replaced in place: untick to publish it again as a new item.
 
 ## Requirements
 

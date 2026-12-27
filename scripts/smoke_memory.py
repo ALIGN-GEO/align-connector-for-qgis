@@ -32,7 +32,7 @@ import qgis_stubs  # noqa: E402
 qgis_stubs.install()
 
 from align_connector import config  # noqa: E402
-from align_connector.panel import batch, outcome  # noqa: E402
+from align_connector.panel import batch, outcome, webmap  # noqa: E402
 from align_connector.publish import memory  # noqa: E402
 
 
@@ -74,6 +74,9 @@ def test_a_layer_remembers_the_item_it_became_and_forgets_it():
     check(link is not None and link.asset_id == "asset-1" and link.org_id == "org-1", "the link reads back")
     check(link.org_name == "Town GIS" and link.title == "Parcels 2026", "name and title read back")
     check(link.api_url == config.api_url(), "the deployment is recorded")
+    check(link.servable_asset_id is None, "one item, nothing else to remember")
+    memory.remember(layer, "asset-1", "org-1", org_name="Town GIS", published_at="2026-10-09T18:00:00Z", servable_asset_id="asset-2")
+    check(memory.read(layer).servable_asset_id == "asset-2", "a converted item remembers the copy a map shows")
     check(memory.describe(link) == "Already on ALIGN: published in Town GIS on 2026-10-09.", memory.describe(link))
 
     memory.forget(layer)
@@ -158,6 +161,15 @@ def test_a_replacement_says_what_changed_and_a_gone_item_says_it_was_published_a
         gone.text == "The item “Parcels” was published as no longer existed on ALIGN, so it was published as a new item in Town GIS.",
         gone.text,
     )
+
+    # A second publish of a project with an orthophoto left it out of the new
+    # web map: the item stays, and the map shows its display-ready copy.
+    kept_task = _task(kept_existing=True, servable_asset_id="asset-2", asset_name="Ortho")
+    kept = outcome.outcome_of(kept_task, True)
+    check(kept.level == outcome.INFO and kept.asset_id == "asset-2" and "kept as it is" in kept.text, kept.text)
+    request = types.SimpleNamespace(plan=types.SimpleNamespace(title="Ortho"), visible=True, geometry_type=None, briefing=types.SimpleNamespace(style=None))
+    placed = webmap.plan([(request, kept_task, True)])
+    check([entry["assetId"] for entry in placed.layers] == ["asset-2"] and not placed.left_out, "on the map")
 
     refused = outcome.outcome_of(_task(error_message="Only the item's creator or an organization admin can replace it."), False)
     check(refused.level == outcome.WARNING and refused.text.startswith("Only the item"), refused.text)

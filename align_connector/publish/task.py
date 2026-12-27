@@ -87,6 +87,7 @@ class PublishLayerTask(QgsTask):
         replace=None,
         as_service=False,
         joins_service=None,
+        keep_converted=False,
     ):
         """
         :param replace: the :class:`memory.Link` of the item this layer was
@@ -99,6 +100,9 @@ class PublishLayerTask(QgsTask):
             not apply.
         :param joins_service: the name of the one service the layer is a layer
             of, or ``None`` when it is its own service
+        :param keep_converted: the lot makes a web map: an item ALIGN converted
+            for display, which cannot be replaced in place yet, stays as it is
+            and goes on the map, instead of leaving a hole in it
         """
         super().__init__(task_title(asset_name, replacing=replace is not None), qt_enum(QgsTask, "Flag", "CanCancel"))
         self.session = session
@@ -159,6 +163,9 @@ class PublishLayerTask(QgsTask):
         if self.as_service:
             self.replace = None
         self.joins_service = joins_service if self.as_service else None
+        self.keep_converted = bool(keep_converted)
+        #: Set on completion: nothing was sent, the item on ALIGN was kept.
+        self.kept_existing = False
 
         self._workdir = None
 
@@ -180,6 +187,9 @@ class PublishLayerTask(QgsTask):
             # remaining space against — before a single byte is signed for.
             # A publish that will not fit is refused here, not after an hour.
             replace_session = self._open_replacement(export, size_bytes) if self.replace is not None else None
+            if self.kept_existing:
+                self.setProgress(100)
+                return True
             if replace_session is not None:
                 catalogued = self._replace(export, replace_session)
             else:
@@ -267,6 +277,11 @@ class PublishLayerTask(QgsTask):
         except api.ApiError as exc:
             if exc.status == 404 and exc.code == "DATASTORE_ASSET_NOT_FOUND":
                 self.replaced_missing = True
+                return None
+            if self.keep_converted and exc.code == "DATASTORE_REPLACE_NEEDS_DERIVATION":
+                self.kept_existing = True
+                self.asset_id = self.replace.asset_id
+                self.servable_asset_id = self.replace.servable_asset_id
                 return None
             raise
 

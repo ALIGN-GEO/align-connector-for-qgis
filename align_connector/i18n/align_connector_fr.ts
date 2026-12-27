@@ -14,7 +14,7 @@
         <translation> sous le nom « {} »</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="141"/>
+        <location filename="../../align_connector/panel/outcome.py" line="150"/>
         <source>1 editable feature service is ready in {} on ALIGN.</source>
         <translation>1 service d'entités éditable est prêt dans {} sur ALIGN.</translation>
     </message>
@@ -47,7 +47,7 @@
         <translation> ; </translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="254"/>
+        <location filename="../../align_connector/publish/services.py" line="279"/>
         <source>A GDAL raster is published as a file.</source>
         <translation>Un raster GDAL est publié comme fichier.</translation>
     </message>
@@ -62,12 +62,12 @@
         <translation>Un GeoTIFF compressé sera écrit depuis cette couche et envoyé. ALIGN le convertit en Cloud-Optimized GeoTIFF à l'arrivée ; si cette conversion doit reprojeter les données, le fichier envoyé est conservé à côté et les deux comptent dans votre stockage.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="223"/>
+        <location filename="../../align_connector/publish/services.py" line="248"/>
         <source>A local archive is published as a file, not a reference.</source>
         <translation>Une archive locale est publiée comme fichier, pas comme référence.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="187"/>
+        <location filename="../../align_connector/panel/outcome.py" line="196"/>
         <source>A map that reads a removed field will need attention.</source>
         <translation>Une carte qui lit un champ retiré demandera attention.</translation>
     </message>
@@ -102,7 +102,7 @@
         <translation>Une connexion {} : le Map builder ne sait pas la lire en direct, et il n'y a pas de fichier à publier.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="116"/>
+        <location filename="../../align_connector/publish/services.py" line="121"/>
         <source>A {} layer is not a service ALIGN takes from QGIS.</source>
         <translation>Une couche {} n'est pas un service qu'ALIGN prend depuis QGIS.</translation>
     </message>
@@ -127,7 +127,7 @@
         <translation>ALIGN a répondu {}, {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="472"/>
+        <location filename="../../align_connector/publish/exporter.py" line="488"/>
         <source>ALIGN can publish vector and raster layers. “{}” is neither.</source>
         <translation>ALIGN publie des couches vecteur et raster. « {} » n'est ni l'une ni l'autre.</translation>
     </message>
@@ -280,12 +280,12 @@
         <translation>ALIGN refuse encore ces couches : {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="113"/>
+        <location filename="../../align_connector/publish/services.py" line="118"/>
         <source>ALIGN takes a 3D scene by URL only (a 3D Tiles tileset); a local file cannot be published.</source>
         <translation>ALIGN ne prend une scène 3D que par URL (un jeu 3D Tiles) ; un fichier local ne peut pas être publié.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="111"/>
+        <location filename="../../align_connector/publish/services.py" line="116"/>
         <source>ALIGN takes a point cloud by URL only (COPC, EPT); a local file cannot be published.</source>
         <translation>ALIGN ne prend un nuage de points que par URL (COPC, EPT) ; un fichier local ne peut pas être publié.</translation>
     </message>
@@ -310,12 +310,12 @@
         <translation>Avancé</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/memory.py" line="98"/>
+        <location filename="../../align_connector/publish/memory.py" line="103"/>
         <source>Already on ALIGN: published in {} on {}.</source>
         <translation>Déjà sur ALIGN : publiée dans {} le {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/memory.py" line="99"/>
+        <location filename="../../align_connector/publish/memory.py" line="104"/>
         <source>Already on ALIGN: published in {}.</source>
         <translation>Déjà sur ALIGN : publiée dans {}.</translation>
     </message>
@@ -345,7 +345,7 @@
         <translation>Identifiant de l'item</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="183"/>
+        <location filename="../../align_connector/panel/outcome.py" line="192"/>
         <source>Attribute fields changed: {}.</source>
         <translation>Champs attributaires modifiés : {}.</translation>
     </message>
@@ -375,7 +375,7 @@
         <translation>Catalogage…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="189"/>
+        <location filename="../../align_connector/publish/symbology.py" line="216"/>
         <source>Categorized renderer without usable categories: the first symbol applies to everything.</source>
         <translation>Rendu catégorisé sans catégorie utilisable : le premier symbole s'applique à tout.</translation>
     </message>
@@ -385,7 +385,7 @@
         <translation>Effacer les terminées</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="77"/>
+        <location filename="../../align_connector/panel/outcome.py" line="86"/>
         <source>Complex fields were stored as text: {}.</source>
         <translation>Des champs complexes ont été stockés en texte : {}.</translation>
     </message>
@@ -506,7 +506,7 @@
         <translation>La référence n'a pas pu être enregistrée</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="395"/>
+        <location filename="../../align_connector/publish/exporter.py" line="411"/>
         <source>Could not write this layer to a publishable file ({}).</source>
         <translation>Impossible d'écrire cette couche dans un fichier publiable ({}).</translation>
     </message>
@@ -607,7 +607,7 @@
         <translation>Entités</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="300"/>
+        <location filename="../../align_connector/publish/symbology.py" line="344"/>
         <source>Features outside every category are drawn in neutral grey (QGIS would hide them).</source>
         <translation>Les entités hors de toute catégorie sont dessinées en gris neutre (QGIS les masquerait).</translation>
     </message>
@@ -622,7 +622,7 @@
         <translation>Terminez la connexion dans votre navigateur, puis revenez dans QGIS.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="92"/>
+        <location filename="../../align_connector/publish/services.py" line="97"/>
         <source>Flipped-row templates ({-y}) are not supported by the Map builder.</source>
         <translation>Les modèles à lignes inversées ({-y}) ne sont pas pris en charge par le Map builder.</translation>
     </message>
@@ -637,29 +637,34 @@
         <translation>Géométrie</translation>
     </message>
     <message>
-        <location filename="../../align_connector/processing/publish_layer.py" line="229"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="230"/>
         <source>Give the organization to publish into, by name or by id.</source>
         <translation>Indiquez l'organisation où publier, par son nom ou son identifiant.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="221"/>
+        <location filename="../../align_connector/publish/symbology.py" line="250"/>
         <source>Graduated by size: the classes keep their colours, the sizes do not vary on the web.</source>
         <translation>Gradué par taille : les classes gardent leurs couleurs, les tailles ne varient pas sur le web.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="217"/>
+        <location filename="../../align_connector/publish/symbology.py" line="245"/>
         <source>Graduated renderer without usable classes: the first symbol applies to everything.</source>
         <translation>Rendu gradué sans classe utilisable : le premier symbole s'applique à tout.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="144"/>
+        <location filename="../../align_connector/publish/symbology.py" line="165"/>
         <source>Heatmap: the web engine's own colour ramp applies.</source>
         <translation>Carte de chaleur : la rampe de couleurs du moteur web s'applique.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="174"/>
+        <location filename="../../align_connector/publish/symbology.py" line="200"/>
         <source>Hidden category '{}' is not transmitted.</source>
         <translation>La catégorie masquée « {} » n'est pas transmise.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="232"/>
+        <source>Hidden class '{}' is not transmitted.</source>
+        <translation>La classe masquée « {} » n'est pas transmise.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/isometa.py" line="173"/>
@@ -672,22 +677,22 @@
         <translation>thème INSPIRE</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="86"/>
+        <location filename="../../align_connector/panel/outcome.py" line="95"/>
         <source>It had to be reprojected, so your original was kept and a second, display-ready copy was added; both use storage.</source>
         <translation>Il a dû être reprojeté : votre original a été conservé et une seconde copie prête à l'affichage ajoutée ; les deux occupent du stockage.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="72"/>
+        <location filename="../../align_connector/panel/outcome.py" line="81"/>
         <source>It is a live reference: ALIGN reads the service when the map opens.</source>
         <translation>C'est une référence vive : ALIGN lit le service à l'ouverture de la carte.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="81"/>
+        <location filename="../../align_connector/panel/outcome.py" line="90"/>
         <source>It was converted to PMTiles; the MBTiles archive itself is not kept.</source>
         <translation>Il a été converti en PMTiles ; l'archive MBTiles elle-même n'est pas conservée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="91"/>
+        <location filename="../../align_connector/panel/outcome.py" line="100"/>
         <source>It was converted to a Cloud-Optimized GeoTIFF.</source>
         <translation>Il a été converti en Cloud-Optimized GeoTIFF.</translation>
     </message>
@@ -717,62 +722,62 @@
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="110"/>
+        <location filename="../../align_connector/publish/symbology.py" line="112"/>
         <source>Labels and SVG images travel with a style: without one, ALIGN's default applies.</source>
         <translation>Les étiquettes et les images SVG voyagent avec un style : sans lui, le style par défaut d'ALIGN s'applique.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="503"/>
+        <location filename="../../align_connector/publish/symbology.py" line="576"/>
         <source>Labels: drawn in the map's font, not '{}'.</source>
         <translation>Étiquettes : dessinées dans la police de la carte, pas en « {} ».</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="497"/>
+        <location filename="../../align_connector/publish/symbology.py" line="570"/>
         <source>Labels: halo</source>
         <translation>Étiquettes : halo</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="510"/>
+        <location filename="../../align_connector/publish/symbology.py" line="583"/>
         <source>Labels: properties driven by expressions are ignored.</source>
         <translation>Étiquettes : les propriétés pilotées par des expressions sont ignorées.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="470"/>
+        <location filename="../../align_connector/publish/symbology.py" line="543"/>
         <source>Labels: rule-based labelling is not transmitted; add the labels in the Map builder.</source>
         <translation>Étiquettes : l'étiquetage par règles n'est pas transmis ; ajoutez les étiquettes dans le Map builder.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="487"/>
+        <location filename="../../align_connector/publish/symbology.py" line="560"/>
         <source>Labels: size</source>
         <translation>Étiquettes : taille</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="530"/>
+        <location filename="../../align_connector/publish/symbology.py" line="603"/>
         <source>Labels: the '{}' placement is drawn as a label on the feature's point.</source>
         <translation>Étiquettes : le placement « {} » est dessiné en étiquette sur le point de l'entité.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="505"/>
+        <location filename="../../align_connector/publish/symbology.py" line="578"/>
         <source>Labels: the background shape is not transmitted.</source>
         <translation>Étiquettes : le fond n'est pas transmis.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="481"/>
+        <location filename="../../align_connector/publish/symbology.py" line="554"/>
         <source>Labels: the expression '{}' is not transmitted, only a field is; add the labels in the Map builder.</source>
         <translation>Étiquettes : l'expression « {} » n'est pas transmise, seul un champ l'est ; ajoutez les étiquettes dans le Map builder.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="549"/>
+        <location filename="../../align_connector/publish/symbology.py" line="622"/>
         <source>Labels: the scale range becomes map zoom levels, exact at the equator only.</source>
         <translation>Étiquettes : la plage d'échelles devient des niveaux de zoom, exacts à l'équateur seulement.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="507"/>
+        <location filename="../../align_connector/publish/symbology.py" line="580"/>
         <source>Labels: the shadow is not transmitted.</source>
         <translation>Étiquettes : l'ombre n'est pas transmise.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="474"/>
+        <location filename="../../align_connector/publish/symbology.py" line="547"/>
         <source>Labels: this labelling cannot be read, so it is not transmitted.</source>
         <translation>Étiquettes : cet étiquetage est illisible, il n'est donc pas transmis.</translation>
     </message>
@@ -889,12 +894,12 @@
         <translation>Aucune couche donnée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="478"/>
+        <location filename="../../align_connector/plugin.py" line="479"/>
         <source>No layer of the lot was published, so the web map “{}” was not created.</source>
         <translation>Aucune couche du lot n'a été publiée, la carte web « {} » n'a donc pas été créée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/processing/publish_layer.py" line="240"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="241"/>
         <source>No organization “{}” among yours: {}</source>
         <translation>Aucune organisation « {} » parmi les vôtres : {}</translation>
     </message>
@@ -904,14 +909,14 @@
         <translation>Aucune publication pour l'instant. Choisissez des couches dans la vue Publier.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="103"/>
+        <location filename="../../align_connector/publish/symbology.py" line="104"/>
         <source>No renderer: the layer takes ALIGN's default style.</source>
         <translation>Pas de rendu : la couche prend le style par défaut d'ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="160"/>
-        <source>No symbol in QGIS (the layer is invisible there): it takes ALIGN's default style.</source>
-        <translation>Pas de symbole dans QGIS (la couche y est invisible) : elle prend le style par défaut d'ALIGN.</translation>
+        <location filename="../../align_connector/publish/symbology.py" line="182"/>
+        <source>No symbol in QGIS: the layer is transparent on ALIGN too, only its labels show.</source>
+        <translation>Aucun symbole dans QGIS : la couche est transparente sur ALIGN aussi, seules ses étiquettes s'affichent.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/support.py" line="220"/>
@@ -919,7 +924,7 @@
         <translation>Aucune couche de tuiles n'est stylée dans QGIS : une carte web composée ici ne peut pas placer l'archive ; ajoutez-la plutôt depuis le Map builder.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="233"/>
+        <location filename="../../align_connector/publish/services.py" line="258"/>
         <source>No tile layer is styled in QGIS: the reference cannot say what to draw.</source>
         <translation>Aucune couche de tuiles n'est stylée dans QGIS : la référence ne peut pas dire quoi dessiner.</translation>
     </message>
@@ -964,7 +969,7 @@
         <translation>Un seul service d'entités, avec une couche par couche vecteur cochée : une adresse, un jeu de droits et de clés. Décochée, chaque couche devient son propre service.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="458"/>
+        <location filename="../../align_connector/publish/exporter.py" line="474"/>
         <source>Only a vector layer can be published as a feature service.</source>
         <translation>Seule une couche vecteur peut être publiée comme service d'entités.</translation>
     </message>
@@ -1053,7 +1058,7 @@
         <translation>Propriétaire</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="156"/>
+        <location filename="../../align_connector/publish/symbology.py" line="177"/>
         <source>Point displacement is rendered as plain points.</source>
         <translation>Le déplacement de points est rendu en points simples.</translation>
     </message>
@@ -1068,12 +1073,12 @@
         <translation>Polygones</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="450"/>
+        <location filename="../../align_connector/plugin.py" line="451"/>
         <source>Preparing the feature services…</source>
         <translation>Préparation des services d'entités…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="450"/>
+        <location filename="../../align_connector/plugin.py" line="451"/>
         <source>Preparing the feature service…</source>
         <translation>Préparation du service d'entités…</translation>
     </message>
@@ -1197,67 +1202,68 @@
         <translation>Publier {} couches en un seul service d'entités</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="247"/>
+        <location filename="../../align_connector/publish/services.py" line="272"/>
         <source>Published as a live reference to the 3D Tiles tileset; nothing is copied.</source>
         <translation>Publié comme référence vive vers le jeu 3D Tiles ; rien n'est copié.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="207"/>
+        <location filename="../../align_connector/publish/services.py" line="232"/>
         <source>Published as a live reference to the ArcGIS Feature Service; no features are copied.</source>
         <translation>Publié comme référence vive vers l'ArcGIS Feature Service ; aucune entité n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="216"/>
+        <location filename="../../align_connector/publish/services.py" line="241"/>
         <source>Published as a live reference to the ArcGIS Map Service's tiles (the service must be cached); no images are copied.</source>
         <translation>Publié comme référence vive vers les tuiles de l'ArcGIS Map Service (le service doit être en cache) ; aucune image n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="231"/>
+        <location filename="../../align_connector/publish/services.py" line="256"/>
         <source>Published as a live reference to the ArcGIS Vector Tile Service; no tiles are copied.</source>
         <translation>Publié comme référence vive vers l'ArcGIS Vector Tile Service ; aucune tuile n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="197"/>
+        <location filename="../../align_connector/publish/services.py" line="222"/>
         <source>Published as a live reference to the OGC API Features collection; no features are copied.</source>
         <translation>Publié comme référence vive vers la collection OGC API Features ; aucune entité n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="185"/>
+        <location filename="../../align_connector/publish/services.py" line="210"/>
         <source>Published as a live reference to the WFS service, read when the map opens; no features are copied.</source>
         <translation>Publié comme référence vive vers le service WFS, lu à l'ouverture de la carte ; aucune entité n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="169"/>
+        <location filename="../../align_connector/publish/services.py" line="177"/>
         <source>Published as a live reference to the WMS service, drawn in Web Mercator; no images are copied.</source>
         <translation>Publié comme référence vive vers le service WMS, dessiné en Web Mercator ; aucune image n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="160"/>
+        <location filename="../../align_connector/publish/services.py" line="194"/>
+        <location filename="../../align_connector/publish/services.py" line="168"/>
         <source>Published as a live reference to the WMTS service (Web Mercator tile matrix sets only); no tiles are copied.</source>
         <translation>Publié comme référence vive vers le service WMTS (matrices de tuiles Web Mercator seulement) ; aucune tuile n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="247"/>
+        <location filename="../../align_connector/publish/services.py" line="272"/>
         <source>Published as a live reference to the point cloud; nothing is copied.</source>
         <translation>Publié comme référence vive vers le nuage de points ; rien n'est copié.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="255"/>
+        <location filename="../../align_connector/publish/services.py" line="280"/>
         <source>Published as a live reference to the remote Cloud-Optimized GeoTIFF; no pixels are copied. The file must be a COG.</source>
         <translation>Publié comme référence vive vers le Cloud-Optimized GeoTIFF distant ; aucun pixel n'est copié. Le fichier doit être un COG.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="227"/>
+        <location filename="../../align_connector/publish/services.py" line="252"/>
         <source>Published as a live reference to the remote PMTiles archive; nothing is copied.</source>
         <translation>Publié comme référence vive vers l'archive PMTiles distante ; rien n'est copié.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="144"/>
+        <location filename="../../align_connector/publish/services.py" line="149"/>
         <source>Published as a live reference to the tile service; no tiles are copied.</source>
         <translation>Publié comme référence vive vers le service de tuiles ; aucune tuile n'est copiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="236"/>
+        <location filename="../../align_connector/publish/services.py" line="261"/>
         <source>Published as a live reference to the vector tile service, drawing the tile layers QGIS styles; no tiles are copied.</source>
         <translation>Publié comme référence vive vers le service de tuiles vectorielles, en dessinant les couches de tuiles que QGIS style ; aucune tuile n'est copiée.</translation>
     </message>
@@ -1267,25 +1273,25 @@
         <translation>Publie une couche vecteur ou raster dans le Datastore d'une organisation sur ALIGN, avec son style et ses métadonnées, exactement comme le panneau ALIGN. Connectez-vous d'abord à ALIGN (menu Web, ou le bouton ALIGN de la barre d'outils) : l'algorithme n'ouvre jamais de navigateur. L'organisation se donne par son nom ou son identifiant. Une couche de service (WMS, WFS, XYZ…) n'est pas un fichier : enregistrez-la plutôt comme référence depuis le panneau ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="129"/>
+        <location filename="../../align_connector/panel/outcome.py" line="138"/>
         <source>Publishing cancelled. No feature service was started.</source>
         <translation>Publication annulée. Aucun service d'entités n'a été lancé.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="108"/>
-        <location filename="../../align_connector/processing/publish_layer.py" line="209"/>
+        <location filename="../../align_connector/panel/outcome.py" line="117"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="210"/>
         <source>Publishing cancelled. Nothing was catalogued.</source>
         <translation>Publication annulée. Rien n'a été catalogué.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="109"/>
-        <location filename="../../align_connector/panel/outcome.py" line="130"/>
-        <location filename="../../align_connector/processing/publish_layer.py" line="211"/>
+        <location filename="../../align_connector/panel/outcome.py" line="118"/>
+        <location filename="../../align_connector/panel/outcome.py" line="139"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="212"/>
         <source>Publishing failed.</source>
         <translation>La publication a échoué.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="410"/>
+        <location filename="../../align_connector/plugin.py" line="411"/>
         <source>Publishing {} layers to {} — follow them in the ALIGN panel.</source>
         <translation>Publication de {} couches vers {}, suivez-les dans le panneau ALIGN.</translation>
     </message>
@@ -1295,7 +1301,7 @@
         <translation>Publication de « {} » sur ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="406"/>
+        <location filename="../../align_connector/plugin.py" line="407"/>
         <source>Publishing “{}” to {} — follow it in the ALIGN panel.</source>
         <translation>Publication de « {} » vers {}, suivez-la dans le panneau ALIGN.</translation>
     </message>
@@ -1350,7 +1356,7 @@
         <translation>Actualiser</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="163"/>
+        <location filename="../../align_connector/publish/symbology.py" line="188"/>
         <source>Renderer '{}' has no web equivalent: the layer takes ALIGN's default style.</source>
         <translation>Le rendu « {} » n'a pas d'équivalent web : la couche prend le style par défaut d'ALIGN.</translation>
     </message>
@@ -1380,42 +1386,42 @@
         <translation>Remplacement de « {} » sur ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="274"/>
+        <location filename="../../align_connector/publish/symbology.py" line="303"/>
         <source>Rule-based renderer transmitted as categories on '{}'.</source>
         <translation>Rendu par règles transmis en catégories sur « {} ».</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="277"/>
+        <location filename="../../align_connector/publish/symbology.py" line="306"/>
         <source>Rule-based renderer with expressions ALIGN cannot read: the first rule's symbol applies to everything.</source>
         <translation>Rendu par règles avec des expressions qu'ALIGN ne sait pas lire : le symbole de la première règle s'applique à tout.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="115"/>
+        <location filename="../../align_connector/publish/symbology.py" line="117"/>
         <source>SVG marker</source>
         <translation>marqueur SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="115"/>
+        <location filename="../../align_connector/publish/symbology.py" line="117"/>
         <source>SVG pattern</source>
         <translation>motif SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="590"/>
+        <location filename="../../align_connector/publish/symbology.py" line="667"/>
         <source>SVG: marker size</source>
         <translation>SVG : taille du marqueur</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="571"/>
+        <location filename="../../align_connector/publish/symbology.py" line="648"/>
         <source>SVG: the classes draw different images, and ALIGN draws one per layer; {}.</source>
         <translation>SVG : les classes dessinent des images différentes, et ALIGN en dessine une par couche ; {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="581"/>
+        <location filename="../../align_connector/publish/symbology.py" line="658"/>
         <source>SVG: the image weighs more than ALIGN's limit of 256 KB; {}.</source>
         <translation>SVG : l'image dépasse la limite d'ALIGN de 256 Ko ; {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="576"/>
+        <location filename="../../align_connector/publish/symbology.py" line="653"/>
         <source>SVG: {}; {}.</source>
         <translation>SVG : {} ; {}.</translation>
     </message>
@@ -1441,7 +1447,7 @@
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/processing/publish_layer.py" line="239"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="240"/>
         <source>Several organizations are named “{}”; give the id. Yours: {}</source>
         <translation>Plusieurs organisations s'appellent « {} » ; donnez l'identifiant. Les vôtres : {}</translation>
     </message>
@@ -1580,7 +1586,7 @@
         <translation>Style : {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="90"/>
+        <location filename="../../align_connector/publish/services.py" line="95"/>
         <source>Subdomain placeholders ({s}) are not supported; use one host.</source>
         <translation>Les sous-domaines variables ({s}) ne sont pas pris en charge ; utilisez un seul hôte.</translation>
     </message>
@@ -1600,7 +1606,7 @@
         <translation>Cette adresse a répondu, mais ne connaît pas cette extension. C'est peut-être un ALIGN plus ancien, ou le mauvais serveur.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="338"/>
+        <location filename="../../align_connector/publish/exporter.py" line="354"/>
         <source>That layer has no features.</source>
         <translation>Cette couche n'a aucune entité.</translation>
     </message>
@@ -1615,7 +1621,7 @@
         <translation>Cette organisation est introuvable, ou vous n'en êtes plus membre.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="203"/>
+        <location filename="../../align_connector/publish/services.py" line="228"/>
         <source>The Feature Service address is missing from the layer source.</source>
         <translation>L'adresse du Feature Service manque dans la source de la couche.</translation>
     </message>
@@ -1630,32 +1636,32 @@
         <translation>L'archive MBTiles sera envoyée telle quelle{}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="213"/>
+        <location filename="../../align_connector/publish/services.py" line="238"/>
         <source>The Map Service address is missing from the layer source.</source>
         <translation>L'adresse du Map Service manque dans la source de la couche.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="154"/>
+        <location filename="../../align_connector/publish/services.py" line="162"/>
         <source>The Map builder renders Web Mercator tile matrix sets only, not “{}”. Add the layer with its Web Mercator matrix set.</source>
         <translation>Le Map builder n'affiche que les matrices de tuiles Web Mercator, pas « {} ». Ajoutez la couche avec sa matrice Web Mercator.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="192"/>
+        <location filename="../../align_connector/publish/services.py" line="217"/>
         <source>The OGC API Features address or collection is missing from the layer source.</source>
         <translation>L'adresse ou la collection OGC API Features manque dans la source de la couche.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="176"/>
+        <location filename="../../align_connector/publish/services.py" line="201"/>
         <source>The WFS address or feature type is missing from the layer source.</source>
         <translation>L'adresse ou le type d'entité WFS manque dans la source de la couche.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="162"/>
+        <location filename="../../align_connector/publish/services.py" line="170"/>
         <source>The WMS layer names are missing from the layer source.</source>
         <translation>Les noms de couches WMS manquent dans la source de la couche.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="151"/>
+        <location filename="../../align_connector/publish/services.py" line="156"/>
         <source>The WMTS layer name is missing from the layer source.</source>
         <translation>Le nom de couche WMTS manque dans la source de la couche.</translation>
     </message>
@@ -1670,22 +1676,22 @@
         <translation>Les valeurs Z (altitude) des géométries ne sont pas gardées : la couche est publiée en 2D.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="88"/>
+        <location filename="../../align_connector/publish/services.py" line="93"/>
         <source>The address carries a key ({}); a reference never stores a credential.</source>
         <translation>L'adresse porte une clé ({}) ; une référence ne stocke jamais d'identifiant.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="85"/>
+        <location filename="../../align_connector/publish/services.py" line="90"/>
         <source>The address carries a signature that will expire; use the stable address.</source>
         <translation>L'adresse porte une signature qui expirera ; utilisez l'adresse stable.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="82"/>
+        <location filename="../../align_connector/publish/services.py" line="87"/>
         <source>The address carries credentials; ALIGN never stores them. Use the plain address.</source>
         <translation>L'adresse porte des identifiants ; ALIGN ne les stocke jamais. Utilisez l'adresse nue.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="80"/>
+        <location filename="../../align_connector/publish/services.py" line="85"/>
         <source>The address must be an http(s) URL.</source>
         <translation>L'adresse doit être une URL http(s).</translation>
     </message>
@@ -1700,14 +1706,19 @@
         <translation>L'archive n'a pas de chemin de fichier que QGIS puisse donner.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="182"/>
+        <location filename="../../align_connector/panel/outcome.py" line="191"/>
         <source>The attribute fields are unchanged.</source>
         <translation>Les champs attributaires sont inchangés.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="170"/>
+        <location filename="../../align_connector/panel/outcome.py" line="179"/>
         <source>The attribute fields were not compared for this format.</source>
         <translation>Les champs attributaires n'ont pas été comparés pour ce format.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="341"/>
+        <source>The classes differ by more than their colour (opacity, width, size or outline): on ALIGN they all take the most common one.</source>
+        <translation>Les classes ne diffèrent pas que par leur couleur (opacité, largeur, taille ou contour) : sur ALIGN, toutes prennent la valeur la plus fréquente.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/feature_service.py" line="177"/>
@@ -1715,7 +1726,7 @@
         <translation>Le service d'entités est encore en préparation ; il apparaîtra dans votre Datastore quand il sera prêt.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="430"/>
+        <location filename="../../align_connector/plugin.py" line="431"/>
         <source>The feature service “{}” was not created: {} could not be sent. The layers that were sent are in your Datastore.</source>
         <translation>Le service d'entités « {} » n'a pas été créé : {} n'a pas pu être envoyé. Les couches envoyées sont dans votre Datastore.</translation>
     </message>
@@ -1775,7 +1786,7 @@
         <translation>L'item sous lequel cette couche a été publiée n'existe plus sur ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="66"/>
+        <location filename="../../align_connector/panel/outcome.py" line="75"/>
         <source>The item “{}” was published as no longer existed on ALIGN, so it was published as a new item in {}.</source>
         <translation>L'item sous lequel « {} » avait été publiée n'existait plus sur ALIGN : elle a été publiée comme nouvel item dans {}.</translation>
     </message>
@@ -1783,6 +1794,16 @@
         <location filename="../../align_connector/publish/notices.py" line="57"/>
         <source>The layer mixes geometry types. Split it into one layer per type before publishing.</source>
         <translation>La couche mélange des types de géométrie. Séparez-la en une couche par type avant de publier.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="140"/>
+        <source>The layer's blending mode is not transmitted.</source>
+        <translation>Le mode de fusion de la couche n'est pas transmis.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="137"/>
+        <source>The layer's scale range is not transmitted: it shows at every zoom level.</source>
+        <translation>La plage d'échelles de la couche n'est pas transmise : elle s'affiche à tous les niveaux de zoom.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/service_task.py" line="159"/>
@@ -1795,7 +1816,12 @@
         <translation>Les couches sont enregistrées dans votre Datastore, mais ne sont pas devenues le service d'entités « {} » : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="64"/>
+        <location filename="../../align_connector/publish/symbology.py" line="135"/>
+        <source>The outline's opacity is not transmitted: it is drawn opaque.</source>
+        <translation>L'opacité du contour n'est pas transmise : il est tracé opaque.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/panel/outcome.py" line="73"/>
         <source>The previous version is kept on ALIGN.</source>
         <translation>La version précédente est conservée sur ALIGN.</translation>
     </message>
@@ -1815,7 +1841,7 @@
         <translation>La réponse ne portait ni code d'autorisation ni erreur.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="139"/>
+        <location filename="../../align_connector/publish/services.py" line="144"/>
         <source>The service address is missing from the layer source.</source>
         <translation>L'adresse du service manque dans la source de la couche.</translation>
     </message>
@@ -1825,7 +1851,7 @@
         <translation>Le transfert n'est pas arrivé au bout côté ALIGN. Réessayez.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/services.py" line="225"/>
+        <location filename="../../align_connector/publish/services.py" line="250"/>
         <source>The vector tile service address is missing from the layer source.</source>
         <translation>L'adresse du service de tuiles vectorielles manque dans la source de la couche.</translation>
     </message>
@@ -1835,7 +1861,7 @@
         <translation>La carte web n'a pas pu être créée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="412"/>
+        <location filename="../../align_connector/plugin.py" line="413"/>
         <source>The web map “{}” will be created once they have all landed.</source>
         <translation>La carte web « {} » sera créée quand elles seront toutes arrivées.</translation>
     </message>
@@ -1850,12 +1876,12 @@
         <translation>Le champ {} est coupé à {} caractères.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="102"/>
+        <location filename="../../align_connector/panel/outcome.py" line="111"/>
         <source>The {} on the item's sheet are set by your organization and were kept as is.</source>
         <translation>Sur la fiche de l'item, {} sont fixés par votre organisation et ont été conservés tels quels.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="98"/>
+        <location filename="../../align_connector/panel/outcome.py" line="107"/>
         <source>The {} on the item's sheet is set by your organization and was kept as is.</source>
         <translation>Sur la fiche de l'item, {} est fixé par votre organisation et a été conservé tel quel.</translation>
     </message>
@@ -1865,12 +1891,12 @@
         <translation>Il ne reste pas assez d'espace dans le Datastore de cette organisation.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="336"/>
+        <location filename="../../align_connector/publish/exporter.py" line="352"/>
         <source>There is nothing to publish: the selection is empty.</source>
         <translation>Il n'y a rien à publier : la sélection est vide.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="414"/>
+        <location filename="../../align_connector/plugin.py" line="415"/>
         <source>They will make one feature service, “{}”.</source>
         <translation>Elles formeront un seul service d'entités, « {} ».</translation>
     </message>
@@ -1900,7 +1926,7 @@
         <translation>Ce fichier est trop volumineux pour qu'ALIGN le prépare à l'affichage.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="473"/>
+        <location filename="../../align_connector/publish/exporter.py" line="489"/>
         <source>This layer</source>
         <translation>Cette couche</translation>
     </message>
@@ -1971,7 +1997,7 @@
         <translation>Requête inattendue</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="99"/>
+        <location filename="../../align_connector/publish/symbology.py" line="100"/>
         <source>Unknown geometry type: the layer takes ALIGN's default style.</source>
         <translation>Type de géométrie inconnu : la couche prend le style par défaut d'ALIGN.</translation>
     </message>
@@ -2019,7 +2045,7 @@
         <translation>Titre de la carte web</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="497"/>
+        <location filename="../../align_connector/plugin.py" line="498"/>
         <source>Web map “{}”</source>
         <translation>Carte web « {} »</translation>
     </message>
@@ -2156,7 +2182,7 @@
         <translation>contrainte d'accès</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="176"/>
+        <location filename="../../align_connector/panel/outcome.py" line="185"/>
         <source>added {}</source>
         <translation>ajouté {}</translation>
     </message>
@@ -2171,33 +2197,28 @@
         <translation>archive</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="320"/>
-        <source>bottom</source>
-        <translation>du dessous</translation>
-    </message>
-    <message>
         <location filename="../../align_connector/publish/wording.py" line="19"/>
         <source>bytes</source>
         <translation>octets</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="197"/>
-        <location filename="../../align_connector/publish/symbology.py" line="276"/>
+        <location filename="../../align_connector/publish/symbology.py" line="222"/>
+        <location filename="../../align_connector/publish/symbology.py" line="305"/>
         <source>categorized on {}, {} classes</source>
         <translation>catégorisé sur {}, {} classes</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="176"/>
+        <location filename="../../align_connector/publish/symbology.py" line="202"/>
         <source>category '{}'</source>
         <translation>catégorie « {} »</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="325"/>
+        <location filename="../../align_connector/publish/symbology.py" line="378"/>
         <source>circle</source>
         <translation>cercle</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="207"/>
+        <location filename="../../align_connector/publish/symbology.py" line="234"/>
         <source>class '{}'</source>
         <translation>classe « {} »</translation>
     </message>
@@ -2207,12 +2228,12 @@
         <translation>contact</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="568"/>
+        <location filename="../../align_connector/publish/symbology.py" line="645"/>
         <source>drawn as a plain circle</source>
         <translation>dessiné en cercle simple</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="568"/>
+        <location filename="../../align_connector/publish/symbology.py" line="645"/>
         <source>drawn as a plain fill</source>
         <translation>dessiné en remplissage uni</translation>
     </message>
@@ -2222,17 +2243,17 @@
         <translation>éditeur</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="325"/>
+        <location filename="../../align_connector/publish/symbology.py" line="378"/>
         <source>fill</source>
         <translation>remplissage</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="229"/>
+        <location filename="../../align_connector/publish/symbology.py" line="258"/>
         <source>graduated on {}, {} classes</source>
         <translation>gradué sur {}, {} classes</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="145"/>
+        <location filename="../../align_connector/publish/symbology.py" line="166"/>
         <source>heatmap</source>
         <translation>carte de chaleur</translation>
     </message>
@@ -2247,7 +2268,7 @@
         <translation>sa publication n'a pas abouti</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="118"/>
+        <location filename="../../align_connector/publish/symbology.py" line="120"/>
         <source>labels on {}</source>
         <translation>étiquettes sur {}</translation>
     </message>
@@ -2258,7 +2279,7 @@
         <translation>licence</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="325"/>
+        <location filename="../../align_connector/publish/symbology.py" line="378"/>
         <source>line</source>
         <translation>ligne</translation>
     </message>
@@ -2274,12 +2295,17 @@
         <translation>aucune réponse du serveur.</translation>
     </message>
     <message>
+        <location filename="../../align_connector/publish/symbology.py" line="186"/>
+        <source>no symbol</source>
+        <translation>sans symbole</translation>
+    </message>
+    <message>
         <location filename="../../align_connector/publish/support.py" line="218"/>
         <source>no tile layer is styled in QGIS, so the web map cannot name what to draw</source>
         <translation>aucune couche de tuiles n'est stylée dans QGIS, la carte web ne peut donc pas dire quoi dessiner</translation>
     </message>
     <message>
-        <location filename="../../align_connector/processing/publish_layer.py" line="237"/>
+        <location filename="../../align_connector/processing/publish_layer.py" line="238"/>
         <source>none</source>
         <translation>aucune</translation>
     </message>
@@ -2304,30 +2330,25 @@
         <translation>référence</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="178"/>
+        <location filename="../../align_connector/panel/outcome.py" line="187"/>
         <source>removed {}</source>
         <translation>retiré {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="180"/>
+        <location filename="../../align_connector/panel/outcome.py" line="189"/>
         <source>retyped {}</source>
         <translation>retypé {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="250"/>
+        <location filename="../../align_connector/publish/symbology.py" line="280"/>
         <source>rule '{}'</source>
         <translation>règle « {} »</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="320"/>
-        <source>simple</source>
-        <translation>simple</translation>
-    </message>
-    <message>
-        <location filename="../../align_connector/publish/symbology.py" line="282"/>
-        <location filename="../../align_connector/publish/symbology.py" line="131"/>
-        <location filename="../../align_connector/publish/symbology.py" line="192"/>
+        <location filename="../../align_connector/publish/symbology.py" line="311"/>
+        <location filename="../../align_connector/publish/symbology.py" line="152"/>
         <location filename="../../align_connector/publish/symbology.py" line="219"/>
+        <location filename="../../align_connector/publish/symbology.py" line="247"/>
         <source>single symbol</source>
         <translation>symbole unique</translation>
     </message>
@@ -2362,60 +2383,49 @@
         <translation>le fichier SVG « {} » est introuvable sur cet ordinateur</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="589"/>
+        <location filename="../../align_connector/publish/symbology.py" line="666"/>
         <source>the SVG marker size</source>
         <translation>la taille du marqueur SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="618"/>
+        <location filename="../../align_connector/publish/symbology.py" line="695"/>
         <source>the SVG outline</source>
         <translation>le contour du SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="601"/>
+        <location filename="../../align_connector/publish/symbology.py" line="678"/>
         <source>the SVG pattern width</source>
         <translation>la largeur du motif SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="151"/>
+        <location filename="../../align_connector/publish/symbology.py" line="172"/>
         <source>the cluster distance</source>
         <translation>la distance de regroupement</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="194"/>
-        <source>the first category</source>
-        <translation>la première catégorie</translation>
-    </message>
-    <message>
-        <location filename="../../align_connector/publish/symbology.py" line="224"/>
-        <source>the first class</source>
-        <translation>la première classe</translation>
-    </message>
-    <message>
-        <location filename="../../align_connector/publish/symbology.py" line="281"/>
-        <location filename="../../align_connector/publish/symbology.py" line="272"/>
+        <location filename="../../align_connector/publish/symbology.py" line="310"/>
         <source>the first rule</source>
         <translation>la première règle</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="143"/>
+        <location filename="../../align_connector/publish/symbology.py" line="164"/>
         <source>the heatmap radius</source>
         <translation>le rayon de la carte de chaleur</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="496"/>
+        <location filename="../../align_connector/publish/symbology.py" line="569"/>
         <source>the label halo</source>
         <translation>le halo des étiquettes</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="486"/>
+        <location filename="../../align_connector/publish/symbology.py" line="559"/>
         <source>the label size</source>
         <translation>la taille des étiquettes</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="130"/>
-        <location filename="../../align_connector/publish/symbology.py" line="191"/>
+        <location filename="../../align_connector/publish/symbology.py" line="151"/>
         <location filename="../../align_connector/publish/symbology.py" line="218"/>
+        <location filename="../../align_connector/publish/symbology.py" line="246"/>
         <source>the symbol</source>
         <translation>le symbole</translation>
     </message>
@@ -2425,12 +2435,12 @@
         <translation>le symbole ne nomme aucun fichier SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="381"/>
+        <location filename="../../align_connector/publish/exporter.py" line="397"/>
         <source>the writer produced an empty file</source>
         <translation>l'écriture a produit un fichier vide</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="393"/>
+        <location filename="../../align_connector/publish/exporter.py" line="409"/>
         <source>the writer refused the layer</source>
         <translation>l'écriture a refusé la couche</translation>
     </message>
@@ -2445,12 +2455,12 @@
         <translation>erreur inattendue</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="163"/>
+        <location filename="../../align_connector/publish/symbology.py" line="188"/>
         <source>unknown</source>
         <translation>inconnu</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="325"/>
+        <location filename="../../align_connector/publish/symbology.py" line="378"/>
         <source>unknown symbol layer</source>
         <translation>couche de symbole inconnue</translation>
     </message>
@@ -2475,7 +2485,7 @@
         <translation>{} (ALIGN, lecture)</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="153"/>
+        <location filename="../../align_connector/publish/symbology.py" line="174"/>
         <source>{} (clustered)</source>
         <translation>{} (regroupé)</translation>
     </message>
@@ -2490,7 +2500,7 @@
         <translation>{} crédits</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="143"/>
+        <location filename="../../align_connector/panel/outcome.py" line="152"/>
         <source>{} editable feature services are ready in {} on ALIGN.</source>
         <translation>{} services d'entités éditables sont prêts dans {} sur ALIGN.</translation>
     </message>
@@ -2560,7 +2570,7 @@
         <translation>{} couches publiées en un seul service d'entités éditable.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="361"/>
+        <location filename="../../align_connector/publish/symbology.py" line="426"/>
         <source>{} outline</source>
         <translation>contour de {}</translation>
     </message>
@@ -2570,17 +2580,17 @@
         <translation>{} exécute un script ou renvoie à un autre fichier ; ALIGN ne garde qu'un SVG autonome</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="346"/>
+        <location filename="../../align_connector/publish/symbology.py" line="406"/>
         <source>{} size</source>
         <translation>taille de {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="353"/>
+        <location filename="../../align_connector/publish/symbology.py" line="413"/>
         <source>{} stroke</source>
         <translation>trait de {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="341"/>
+        <location filename="../../align_connector/publish/symbology.py" line="401"/>
         <source>{} width</source>
         <translation>largeur de {}</translation>
     </message>
@@ -2590,44 +2600,59 @@
         <translation>{}, {} : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="324"/>
+        <location filename="../../align_connector/publish/symbology.py" line="377"/>
         <source>{}: '{}' has no web equivalent, rendered as a flat {}.</source>
         <translation>{} : « {} » n'a pas d'équivalent web, rendu en {} à plat.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="344"/>
+        <location filename="../../align_connector/publish/symbology.py" line="404"/>
         <source>{}: dash pattern not transmitted, solid line.</source>
         <translation>{} : motif de tirets non transmis, ligne continue.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="751"/>
+        <location filename="../../align_connector/publish/symbology.py" line="433"/>
+        <source>{}: dashed outline not transmitted, solid outline.</source>
+        <translation>{} : contour en tirets non transmis, contour plein.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="393"/>
+        <source>{}: hatching not transmitted, plain fill.</source>
+        <translation>{} : hachures non transmises, remplissage uni.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="839"/>
         <source>{}: map-unit size has no screen equivalent, rendered at 1 mm.</source>
         <translation>{} : une taille en unités de carte n'a pas d'équivalent écran, rendue à 1 mm.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="349"/>
+        <location filename="../../align_connector/publish/symbology.py" line="409"/>
         <source>{}: marker shape rendered as a circle.</source>
         <translation>{} : forme du marqueur rendue en cercle.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="338"/>
+        <location filename="../../align_connector/publish/symbology.py" line="391"/>
         <source>{}: no brush, the polygon is transparent.</source>
         <translation>{} : pas de remplissage, le polygone est transparent.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="388"/>
+        <location filename="../../align_connector/publish/symbology.py" line="454"/>
         <source>{}: no readable colour, ALIGN's default blue applies.</source>
         <translation>{} : aucune couleur lisible, le bleu par défaut d'ALIGN s'applique.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="365"/>
+        <location filename="../../align_connector/publish/symbology.py" line="430"/>
         <source>{}: outline width reduced to {} px (ALIGN's maximum).</source>
         <translation>{} : largeur de contour réduite à {} px (maximum d'ALIGN).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="327"/>
+        <location filename="../../align_connector/publish/symbology.py" line="380"/>
         <source>{}: properties driven by expressions are ignored.</source>
         <translation>{} : les propriétés pilotées par des expressions sont ignorées.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/symbology.py" line="399"/>
+        <source>{}: several outlines, only one is kept.</source>
+        <translation>{} : plusieurs contours, un seul est conservé.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/service_form.py" line="112"/>
@@ -2635,14 +2660,15 @@
         <translation>{} : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="659"/>
+        <location filename="../../align_connector/publish/symbology.py" line="736"/>
         <source>{}: {} px, within ALIGN's range ({} to {} px).</source>
         <translation>{} : {} px, dans la plage d'ALIGN ({} à {} px).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/symbology.py" line="319"/>
-        <source>{}: {} symbol layers, only the {} one is kept.</source>
-        <translation>{} : {} couches de symbole, seule celle {} est gardée.</translation>
+        <location filename="../../align_connector/publish/symbology.py" line="373"/>
+        <location filename="../../align_connector/publish/symbology.py" line="368"/>
+        <source>{}: {} symbol layers, only one is kept.</source>
+        <translation>{} : {} couches de symbole, une seule est conservée.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/feature_service.py" line="143"/>
@@ -2666,12 +2692,12 @@
         <translation>« {} » est en mode édition : enregistrez pour écrire les modifications sur ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="137"/>
+        <location filename="../../align_connector/panel/outcome.py" line="146"/>
         <source>“{}” is now an editable feature service in {} on ALIGN.</source>
         <translation>« {} » est désormais un service d'entités éditable dans {} sur ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="70"/>
+        <location filename="../../align_connector/panel/outcome.py" line="79"/>
         <source>“{}” is now in {} on ALIGN.</source>
         <translation>« {} » est maintenant dans {} sur ALIGN.</translation>
     </message>
@@ -2681,33 +2707,38 @@
         <translation>« {} » est ouverte en lecture.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="157"/>
+        <location filename="../../align_connector/panel/outcome.py" line="166"/>
         <location filename="../../align_connector/publish/service_task.py" line="156"/>
         <source>“{}” is stored in your Datastore, but it did not become a feature service: {}</source>
         <translation>« {} » est enregistré dans votre Datastore, mais n'est pas devenu un service d'entités : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="53"/>
+        <location filename="../../align_connector/panel/outcome.py" line="62"/>
         <source>“{}” was already in {} on ALIGN; the existing reference is reused.</source>
         <translation>« {} » était déjà dans {} sur ALIGN ; la référence existante est réutilisée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="60"/>
+        <location filename="../../align_connector/panel/outcome.py" line="51"/>
+        <source>“{}” was kept as it is in {} on ALIGN and placed on the web map: ALIGN cannot replace a converted item (GeoTIFF, MBTiles) in place yet. If it changed, untick “Replace the item already on ALIGN” and publish it again.</source>
+        <translation>« {} » a été conservée telle quelle dans {} sur ALIGN et placée sur la carte web : ALIGN ne remplace pas encore sur place un item converti (GeoTIFF, MBTiles). Si elle a changé, décochez « Remplacer l'item déjà sur ALIGN » et publiez-la à nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/panel/outcome.py" line="69"/>
         <source>“{}” was replaced in {} on ALIGN; the web maps that show it now show this version.</source>
         <translation>« {} » a été remplacée dans {} sur ALIGN ; les cartes web qui la montrent affichent désormais cette version.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="151"/>
+        <location filename="../../align_connector/panel/outcome.py" line="160"/>
         <source>“{}” was sent to {}; ALIGN is still preparing the feature service, which will appear in your Datastore.</source>
         <translation>« {} » a été envoyé à {} ; ALIGN prépare encore le service d'entités, qui apparaîtra dans votre Datastore.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="119"/>
+        <location filename="../../align_connector/panel/outcome.py" line="128"/>
         <source>“{}” was sent to {}; ALIGN prepares its feature service next.</source>
         <translation>« {} » a été envoyé à {} ; ALIGN prépare ensuite son service d'entités.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/panel/outcome.py" line="118"/>
+        <location filename="../../align_connector/panel/outcome.py" line="127"/>
         <source>“{}” was sent to {}; it will be a layer of the feature service “{}”.</source>
         <translation>« {} » a été envoyé à {} ; ce sera une couche du service d'entités « {} ».</translation>
     </message>
