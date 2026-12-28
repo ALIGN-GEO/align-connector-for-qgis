@@ -37,7 +37,7 @@ def describe_capacity(capacity_info):
     used = storage.get("usedBytes")
     limit = storage.get("limitBytes")
     if used is not None:
-        used_text = readable_size(used) or "0 bytes"
+        used_text = readable_size(used) or "0 {}".format(tr("bytes"))
         if limit:
             parts.append(tr("Storage {} of {} used").format(used_text, readable_size(limit)))
         else:
