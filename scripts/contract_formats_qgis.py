@@ -333,17 +333,13 @@ def test_a_layer_without_a_system_is_refused(_folder):
     check(False, "it was sent")
 
 
-#: As users name their folders. Windows keeps a file open: its clean-up may fail.
-FOLDER = "donn\u00e9es d'\u00e9t\u00e9 "
-
-
 def main():
     app = QgsApplication([], False)
     app.initQgis()
     failed = 0
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]:
         print("--", name)
-        with tempfile.TemporaryDirectory(prefix=FOLDER, ignore_cleanup_errors=True) as folder:
+        with tempfile.TemporaryDirectory(prefix=town.FOLDER, ignore_cleanup_errors=True) as folder:  # Windows keeps a file open
             try:
                 test(folder)
                 print("ok  ", name)

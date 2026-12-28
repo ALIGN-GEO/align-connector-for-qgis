@@ -17,6 +17,10 @@ LAMBERT93 = 2154
 WGS84 = 4326
 
 
+#: A folder named as users do: accents, a space, an apostrophe.
+FOLDER = "donn\u00e9es d'\u00e9t\u00e9 "
+
+
 def srs(epsg):
     system = osr.SpatialReference()
     system.ImportFromEPSG(epsg)

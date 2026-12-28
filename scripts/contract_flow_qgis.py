@@ -413,12 +413,8 @@ def test_signing_out_ends_the_session_on_align_too(world):
     check(any("did not confirm" in text for text in world.said), "the user is told: {}".format(world.said))
 
 
-#: As users name their folders. Windows keeps a file open: its clean-up may fail.
-FOLDER = "donn\u00e9es d'\u00e9t\u00e9 "
-
-
 def main():
-    with tempfile.TemporaryDirectory(prefix=FOLDER, ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory(prefix=town.FOLDER, ignore_cleanup_errors=True) as folder:  # Windows keeps a file open
         QSettings.setPath(QSettings.IniFormat if hasattr(QSettings, "IniFormat") else QSettings.Format.IniFormat,
                           QSettings.UserScope if hasattr(QSettings, "UserScope") else QSettings.Scope.UserScope, folder)
         app = QgsApplication([], True, folder)
