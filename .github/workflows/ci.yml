@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-24.04  # ubuntu-latest (26.04) no longer provides Python 3.9
@@ -247,6 +250,11 @@ jobs:
 
       - name: The publication, the transfer and the security promised
         run: python3 scripts/contract_flow_qgis.py
+
+      # Several layers leave at once. Read or sent from the task threads, they
+      # froze QGIS or closed it (2026-12-28): thousands of requests together.
+      - name: Many tasks on the network together, and the token kept at home
+        run: python3 scripts/smoke_net_qgis.py
 
   metadata:
     runs-on: ubuntu-latest
