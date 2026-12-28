@@ -18,6 +18,18 @@ changelog=0.8.0 (not released yet)
     A FlatGeobuf or GeoParquet layer that is filtered, limited to one geometry
     type, being edited, or has joined or calculated fields is sent as the
     layer is, no longer as its whole file.
+    Publishing no longer risks closing QGIS: the layer was read by two parts
+    of QGIS at once. It is now read when you click, then written apart.
+    Several layers sent together no longer risk freezing QGIS: every request
+    is now made from one place.
+    A feature without geometry is no longer lost on QGIS 3.22.
+    The connection key does not follow a redirect to another server.
+    The connection key is no longer kept by QGIS's network cache on your disk.
+    QGIS no longer asks for its master password at every start when you never
+    signed in, and asks once, not seven times, when you close that dialog.
+    A connection renewed by two parts of the plugin at once no longer ends.
+    Disabling the plugin leaves nothing of it behind in QGIS.
+    The Processing algorithm is in the toolbox: before, only qgis_process had it.
     A class hidden in QGIS: the plugin says that its features are sent too.
     Publishing a project again keeps its rasters on the new web map: ALIGN
     cannot replace a converted item in place, so the one it has is used, and

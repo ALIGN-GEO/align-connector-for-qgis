@@ -33,7 +33,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import town  # noqa: E402
-from qgis.core import QgsApplication, QgsProject, QgsRasterLayer, QgsVectorLayer  # noqa: E402
+from qgis.core import QgsApplication, QgsNetworkAccessManager, QgsProject, QgsRasterLayer, QgsVectorLayer  # noqa: E402
 from qgis.gui import QgsMapCanvas  # noqa: E402
 from qgis.PyQt.QtCore import QObject, QSettings, QUrl, pyqtSlot  # noqa: E402
 from qgis.PyQt.QtGui import QDesktopServices  # noqa: E402
@@ -177,7 +177,6 @@ class World:
         from align_connector import classFactory
 
         self.plugin = classFactory(iface)
-        self.plugin.initProcessing()
         self.plugin.initGui()
 
     def sign_in(self):
@@ -325,6 +324,10 @@ def test_a_refused_publish_sends_nothing_and_says_why(world):
 
 def test_the_token_stays_in_qgis_password_store(world):
     """@QG-15 not in the project, the settings, the diagnostic, nor readable on disk."""
+    # The cache of a real QGIS: it keeps the answers, each with the headers of its request.
+    cached = pathlib.Path(world.folder, "cache")
+    QSettings().setValue("cache/directory", str(cached))
+    QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
     world.town_project()
     world.publish("My town")
     saved = os.path.join(world.folder, "shared.qgs")
@@ -341,6 +344,10 @@ def test_the_token_stays_in_qgis_password_store(world):
     check(store.exists(), "QGIS's password store: {}".format(store))
     raw = store.read_bytes()
     check(ACCESS.encode() not in raw and REFRESH.encode() not in raw, "readable in QGIS's password store")
+
+    check(cached.is_dir(), "QGIS keeps no cache here: this proves nothing")
+    readable = [path.name for path in cached.rglob("*") if path.is_file() and ACCESS.encode() in path.read_bytes()]
+    check(not readable, "readable in QGIS's network cache: {}".format(readable))
 
 
 def test_nothing_but_align_is_contacted(world):

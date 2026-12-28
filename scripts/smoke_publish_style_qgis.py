@@ -21,12 +21,14 @@ Contract (CONTRAT.md): @QG-9
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
+import errno
 import gc
 import os
 import pathlib
 import shutil
 import sys
 import tempfile
+import threading
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -58,7 +60,7 @@ from qgis.core import (  # noqa: E402
 from qgis.PyQt.QtCore import QVariant  # noqa: E402
 from qgis.PyQt.QtGui import QColor  # noqa: E402
 
-from align_connector.publish import exporter, raster, symbology  # noqa: E402
+from align_connector.publish import exporter, guard, raster, symbology  # noqa: E402
 
 SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
@@ -131,7 +133,7 @@ def test_a_jpeg_and_its_world_file_keep_the_system_set_in_qgis(workdir):
     layer = QgsRasterLayer(jpeg, "Ortho", "gdal")
     check(layer.isValid(), "the JPEG opens in QGIS")
     layer.setCrs(QgsCoordinateReferenceSystem("EPSG:2154"))
-    result = raster.export_raster(layer, target_dir=workdir)
+    result = raster.export_raster(layer)
     written = gdal.Open(result.path)
     srs = osr.SpatialReference(wkt=written.GetProjection())
     srs.AutoIdentifyEPSG()
@@ -239,6 +241,68 @@ def test_a_file_leaves_as_it_is_only_when_the_layer_shows_all_of_it(workdir):
     check(sent(layer) == (False, 2), ("one geometry type", sent(layer)))
 
 
+def test_a_publish_no_longer_needs_the_layer_once_started(workdir):
+    # The interface thread draws the layer while the task writes it. Reading
+    # the layer or the project from both closed QGIS (2026-12-28): the task
+    # writes from what was read at the click, whatever happens to the layer.
+    layer = QgsVectorLayer("MultiPolygon?crs=EPSG:2154&field=name:string", "parcels", "memory")
+    layer.dataProvider().addAttributes([QgsField("tags", QVariant.Map)] if hasattr(QVariant, "Map") else [])
+    layer.updateFields()
+    for index in range(3):
+        feature = QgsFeature(layer.fields())
+        feature.setAttributes([str(index), {"k": index}][: len(layer.fields())])
+        feature.setGeometry(QgsGeometry.fromWkt("MULTIPOLYGON(((650000 6860000,650100 6860000,650100 6860100,650000 6860000)))"))
+        layer.dataProvider().addFeatures([feature])
+    # Neither has coordinates to convert: they leave as they are.
+    for wkt in ("MULTIPOLYGON EMPTY", None):
+        feature = QgsFeature(layer.fields())
+        feature.setAttributes([wkt or "none", {}][: len(layer.fields())])
+        if wkt:
+            feature.setGeometry(QgsGeometry.fromWkt(wkt))
+        layer.dataProvider().addFeatures([feature])
+    write = exporter.prepare_for_publish(layer)
+    layer.dataProvider().truncate()
+    del layer
+    gc.collect()
+
+    outcome = []
+    thread = threading.Thread(target=lambda: outcome.append(write()))
+    thread.start()
+    thread.join()
+    written = QgsVectorLayer(outcome[0].path, "sent", "ogr")
+    rows = sorted(written.getFeatures(), key=lambda row: row["name"])
+    check([row["name"] for row in rows] == ["0", "1", "2", "MULTIPOLYGON EMPTY", "none"], (outcome[0].filename, [(row["name"], row.geometry().asWkt(0)[:30]) for row in rows]))
+    check(written.crs().authid() == "EPSG:4326" and outcome[0].reprojected, "in WGS 84")
+    check(abs(rows[0].geometry().boundingBox().xMinimum() - 2.317) < 0.01, rows[0].geometry().asWkt(3))
+    if outcome[0].flattened:
+        check(rows[1]["tags"] in ('{"k": 1}', {"k": 1}), rows[1]["tags"])
+
+    # A point the target system cannot hold stops the publish, and is named.
+    lost = QgsVectorLayer("Point?crs=EPSG:32631", "lost", "memory")
+    feature = QgsFeature(lost.fields())
+    feature.setGeometry(QgsGeometry.fromWkt("POINT(1e12 1e12)"))
+    lost.dataProvider().addFeatures([feature])
+    try:
+        exporter.export_layer(lost)
+    except exporter.ExportFailed as refused:
+        check("feature 1 cannot be converted" in str(refused), str(refused))
+    else:
+        raise AssertionError("a feature was lost in silence")
+
+
+def test_an_unexpected_error_is_said_by_the_task(workdir):
+    class Task(object):
+        error_message = None
+
+        @guard.guarded
+        def run(self):
+            raise OSError(errno.ENOSPC, "No space left on device", "/a/path")
+
+    task = Task()
+    check(task.run() is False, "the task fails, QGIS goes on")
+    check("No space left on device" in task.error_message and "/a/path" not in task.error_message, task.error_message)
+
+
 def main():
     app = QgsApplication([], False)
     app.initQgis()
@@ -246,14 +310,16 @@ def main():
     try:
         for test in (test_a_red_svg_marker_arrives_red, test_a_jpeg_and_its_world_file_keep_the_system_set_in_qgis,
                      test_real_symbols_read_the_same_on_qt5_and_qt6,
-                     test_a_file_leaves_as_it_is_only_when_the_layer_shows_all_of_it):
+                     test_a_file_leaves_as_it_is_only_when_the_layer_shows_all_of_it,
+                     test_a_publish_no_longer_needs_the_layer_once_started,
+                     test_an_unexpected_error_is_said_by_the_task):
             test(workdir)
             print("ok  {}".format(test.__name__))
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
         gc.collect()
         app.exitQgis()
-    print("4 checks passed")
+    print("6 checks passed")
 
 
 if __name__ == "__main__":

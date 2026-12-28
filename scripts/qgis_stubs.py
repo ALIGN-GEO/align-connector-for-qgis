@@ -15,11 +15,12 @@ import types
 _CORE = (
     "Qgis",
     "QgsApplication",
-    "QgsBlockingNetworkRequest",
     "QgsCoordinateReferenceSystem",
     "QgsCoordinateTransform",
     "QgsCoordinateTransformContext",
+    "QgsCsException",
     "QgsFeature",
+    "QgsFeatureRequest",
     "QgsFields",
     "QgsField",
     "QgsMessageLog",
@@ -33,6 +34,7 @@ _CORE = (
     "QgsRenderContext",
     "QgsTask",
     "QgsVectorLayer",
+    "QgsVectorLayerFeatureSource",
     "QgsWkbTypes",
 )
 
@@ -144,6 +146,7 @@ def install():
             self._parent = parent
 
     qtcore.pyqtSignal = pyqtSignal
+    qtcore.pyqtSlot = lambda *_types, **_named: (lambda method: method)
     qtcore.QObject = QObject
 
     gui = types.ModuleType("qgis.PyQt.QtGui")

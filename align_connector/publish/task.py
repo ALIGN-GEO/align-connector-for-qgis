@@ -22,7 +22,8 @@ from .. import api
 from ..i18n import tr
 from ..qtcompat import qt_enum
 from ..metadata import plugin_version
-from .exporter import ExportFailed, export_for_publish
+from .guard import guarded
+from .exporter import ExportFailed, prepare_for_publish
 from .pacing import paced
 from .uploader import ResumableUploader, UploadCancelled, UploadFailed
 
@@ -59,7 +60,7 @@ def with_capacity(message, status, capacity_line):
     is passed through untouched.
     """
     if status in _CAPACITY_REFUSALS and capacity_line:
-        return "{} The organization currently has: {}.".format(message, capacity_line)
+        return "{} {}".format(message, tr("The organization currently has: {}.").format(capacity_line))
     return message
 
 
@@ -106,7 +107,6 @@ class PublishLayerTask(QgsTask):
         """
         super().__init__(task_title(asset_name, replacing=replace is not None), qt_enum(QgsTask, "Flag", "CanCancel"))
         self.session = session
-        self.layer = layer
         self.org_id = org_id
         self.org_name = org_name
         self.asset_name = asset_name
@@ -169,11 +169,23 @@ class PublishLayerTask(QgsTask):
 
         self._workdir = None
 
+        #: The layer is read here, on the interface thread, once: the task
+        #: thread only writes. A refusal is told as any other, by the task.
+        self._write_file = self._refusal = None
+        try:
+            self._write_file = prepare_for_publish(layer, selected_only=selected_only, as_service=self.as_service)
+        except ExportFailed as exc:
+            self._refusal = exc
+
     # -- worker thread ------------------------------------------------------
 
+    @guarded
     def run(self):
         try:
-            export = export_for_publish(self.layer, selected_only=self.selected_only, as_service=self.as_service)
+            if self._refusal is not None:
+                raise self._refusal
+            export = self._write_file()
+            self._write_file = None  # what was read of the layer is not kept
             self.flattened_fields = export.flattened
             self.source_crs = export.source_crs
             # Only a directory WE created is ever removed. A raster published

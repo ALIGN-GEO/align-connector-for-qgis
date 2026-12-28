@@ -31,7 +31,6 @@ Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 import os
-import tempfile
 
 from qgis.core import (
     QgsCoordinateTransformContext,
@@ -39,7 +38,7 @@ from qgis.core import (
     QgsRasterPipe,
 )
 
-from .exporter import ExportFailed, ExportResult, safe_basename
+from .exporter import ExportFailed, ExportResult, safe_basename, writing_folder
 from ..i18n import tr
 from ..qtcompat import qt_enum
 
@@ -123,10 +122,16 @@ def is_serving_ready(path):
         dataset = None
 
 
-def export_raster(layer, target_dir=None):
-    """Produce the GeoTIFF this publish will send.
+def export_raster(layer):
+    """:func:`prepare_raster` and its writing, in one go."""
+    return prepare_raster(layer)()
 
-    :returns: an :class:`~.exporter.ExportResult`
+
+def prepare_raster(layer):
+    """Read what the GeoTIFF needs of the layer, on the interface thread.
+
+    :returns: a function for the task thread, which writes the file when one
+        is needed and answers an :class:`~.exporter.ExportResult`
     :raises ExportFailed: when the layer is not a dataset, or cannot be written
     """
     if layer is None or not layer.isValid():
@@ -150,9 +155,12 @@ def export_raster(layer, target_dir=None):
     existing = source_file_of(layer)
     if existing:
         archive = is_archive(existing)
-        return ExportResult(
+        filename = safe_basename(layer.name(), "mbtiles" if archive else "tif")
+        # A function, not a value: looking into a large file is not for the
+        # interface thread.
+        return lambda: ExportResult(
             path=existing,
-            filename=safe_basename(layer.name(), "mbtiles" if archive else "tif"),
+            filename=filename,
             content_type=content_type_of(existing),
             workdir=None,
             reused_source=True,
@@ -162,19 +170,32 @@ def export_raster(layer, target_dir=None):
     if provider.xSize() <= 0 or provider.ySize() <= 0:
         raise ExportFailed(tr("This raster has no pixels to write."))
 
-    directory = target_dir or tempfile.mkdtemp(prefix="align-publish-")
+    # The clone is the task thread's own; the layer keeps its provider.
+    source = provider.clone()
+    crs = _crs_of(layer, provider)
     filename = safe_basename(layer.name(), "tif")
+    return lambda: _write_raster(source, crs, filename)
+
+
+def _write_raster(source, crs, filename):
+    """The GeoTIFF, from a provider nobody else reads. Runs in the task thread."""
+    with writing_folder() as directory:
+        return _write_geotiff(source, crs, filename, directory)
+
+
+def _write_geotiff(source, crs, filename, directory):
     path = os.path.join(directory, filename)
 
+    size = (source.xSize(), source.ySize(), source.extent())
     pipe = QgsRasterPipe()
-    if not pipe.set(provider.clone()):
+    if not pipe.set(source):
         raise ExportFailed(tr("QGIS could not open this raster's data to write it out."))
 
     writer = QgsRasterFileWriter(path)
     writer.setOutputFormat("GTiff")
     writer.setCreateOptions(_CREATE_OPTIONS)
 
-    error = _write(writer, pipe, provider, _crs_of(layer, provider))
+    error = _write(writer, pipe, size, crs)
     if error != qt_enum(QgsRasterFileWriter, "WriterError", "NoError"):
         raise ExportFailed(tr("Could not write this raster to a publishable file (GDAL error {}).").format(error))
     if not os.path.exists(path) or os.path.getsize(path) == 0:
@@ -199,14 +220,14 @@ def _crs_of(layer, provider):
     return provider.crs()
 
 
-def _write(writer, pipe, provider, crs):
+def _write(writer, pipe, size, crs):
     """Call whichever ``writeRaster`` this QGIS build exposes.
 
     Recent builds take a coordinate-transform context; older ones in our
     supported range do not. Same behaviour, one argument apart — absorbed here
     rather than at the call site.
     """
-    args = (pipe, provider.xSize(), provider.ySize(), provider.extent(), crs)
+    args = (pipe,) + size + (crs,)
     try:
         return writer.writeRaster(*args, QgsCoordinateTransformContext())
     except TypeError:  # pragma: no cover — only reachable on older QGIS builds

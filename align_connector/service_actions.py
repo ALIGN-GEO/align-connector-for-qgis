@@ -31,7 +31,7 @@ from .auth.request_signer import RequestSigner
 from .i18n import tr
 from .panel.services_model import may_edit
 from .publish import service_form, service_layer, service_memory
-from .qtcompat import qt_enum
+from .qtcompat import discard_action, qt_enum
 from .services_api import describe_service
 from .session_watch import SessionWatch
 
@@ -120,6 +120,7 @@ class ServiceLayerActions(object):
         for action in (self._edit_action, self._read_action):
             if action is not None:
                 self.iface.removeCustomActionForLayerType(action)
+                discard_action(action)
         self._edit_action = self._read_action = None
         if self._signer is not None:
             self._signer.uninstall()

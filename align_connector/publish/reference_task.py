@@ -13,6 +13,7 @@ from qgis.core import QgsTask
 from .. import api
 from ..i18n import tr
 from ..metadata import plugin_version
+from .guard import guarded
 
 
 class RegisterReferenceTask(QgsTask):
@@ -44,6 +45,7 @@ class RegisterReferenceTask(QgsTask):
         self.locked_fields = []
         self.was_cancelled = False
 
+    @guarded
     def run(self):
         try:
             answer = api.create_reference(

@@ -22,6 +22,7 @@ Runs on a plain interpreter — no QGIS. What is under test:
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
+import importlib
 import json
 import pathlib
 import sys
@@ -85,7 +86,7 @@ def _session(answer):
     calls = []
 
     def post_json(url, payload, bearer=None):
-        calls.append(payload.get("grant_type"))
+        calls.append(payload.get("grant_type") or url)
         return answer() if callable(answer) else answer
 
     session_module.net.post_json = post_json
@@ -161,12 +162,13 @@ def test_a_waiting_sign_in_is_abandoned_at_once():
 
 
 def test_an_abandoned_attempt_never_answers_for_the_new_one():
-    session, _store, _calls, _ended = _session(net.HttpResult(200, {}))
+    session, _store, calls, _ended = _session(net.HttpResult(200, {}))
     signed = []
     session.signed_in.connect(lambda: signed.append(True))
     session._worker = object()  # the attempt now waiting
-    session._on_finished(object(), True, "")  # a result the abandoned attempt still delivered
+    session._on_finished(object(), {"refresh_token": "r", "access_token": "a"}, "")  # a result the abandoned attempt still delivered
     check(not signed and session._worker is not None, "dropped: the waiting attempt is untouched (edge)")
+    check(calls == [session_module.config.revoke_endpoint()], "and its grant is returned to ALIGN: {}".format(calls))
 
 
 def test_the_notices_are_said_by_code():
@@ -240,6 +242,83 @@ def test_which_projects_hold_service_layers():
     check(not project_mentions_services(str(folder / "missing.qgs")) and not project_mentions_services(""), "nothing to read says no (edge)")
 
 
+def test_two_who_want_a_new_token_ask_once():
+    # A refresh token serves once: presented twice, ALIGN ends the session.
+    session, store, _calls, ended = _session(net.HttpResult(200, {}))
+    store.expires = 0
+    asked, answer = [], threading.Event()
+
+    def slow(_url, payload, bearer=None):
+        asked.append(payload["refresh_token"])
+        check(session.access_token() is None, "asked again from inside its own refresh: goes without")
+        answer.wait(5)
+        return net.HttpResult(200, {"access_token": "at-2", "expires_in": 3600, "refresh_token": "rt-2"})
+
+    session_module.net.post_json = slow
+    session_module.net.wait_for = lambda event: event.wait(5)
+    got = []
+    callers = [threading.Thread(target=lambda: got.append(session.access_token())) for _ in range(4)]
+    for caller in callers:
+        caller.start()
+    time.sleep(0.2)
+    answer.set()
+    for caller in callers:
+        caller.join(5)
+    check(asked == ["rt-1"] and got == ["at-2"] * 4, (asked, got))
+    check(store.refresh == "rt-2" and not ended, "the session goes on")
+
+
+def test_a_sign_out_during_a_refresh_stands():
+    session, store, _calls, ended = _session(net.HttpResult(200, {}))
+    store.expires = 0
+
+    def signed_out_meanwhile(_url, _payload, bearer=None):
+        store.refresh = None
+        return net.HttpResult(200, {"access_token": "at-2", "expires_in": 3600, "refresh_token": "rt-2"})
+
+    session_module.net.post_json = signed_out_meanwhile
+    check(session.access_token() is None and store.refresh is None, "nothing is written back")
+
+
+def test_the_password_dialog_is_shown_once_and_only_when_needed():
+    class Manager(object):
+        def __init__(self, held):
+            self.held, self.asked, self.open = held, 0, False
+
+        def masterPasswordIsSet(self):  # noqa: N802 — QGIS naming
+            return self.open
+
+        def setMasterPassword(self, _verify):  # noqa: N802
+            self.asked += 1
+            return self.open
+
+        def existsAuthSetting(self, key):  # noqa: N802
+            return key in self.held
+
+        def authSetting(self, key, _default, _decrypt):  # noqa: N802
+            return self.held[key]
+
+    store = importlib.import_module("align_connector.auth.token_store")
+    before, store._declined = store._manager, False
+    try:
+        never = Manager({})
+        store._manager = lambda: never
+        check(not store.has_session() and never.asked == 0, "never signed in: nothing is asked")
+        closed = Manager({"align-connector/refresh_token": "rt-1"})
+        store._manager = lambda: closed
+        check([store.has_session() for _ in range(7)] == [False] * 7 and closed.asked == 1, closed.asked)
+        try:
+            store.ensure_unlocked()
+        except store.MasterPasswordRequired:
+            check(closed.asked == 2, "the user asks to sign in: the dialog comes back")
+        else:
+            raise AssertionError("a locked store must stop a sign-in")
+        closed.open = True
+        check(store.has_session(), "unlocked by anything else in QGIS, the session is there")
+    finally:
+        store._manager, store._declined = before, False
+
+
 def main():
     tests = [
         test_a_session_ends_with_its_reason,
@@ -250,6 +329,9 @@ def main():
         test_a_layer_open_for_reading_says_so,
         test_why_an_organization_is_greyed,
         test_which_projects_hold_service_layers,
+        test_two_who_want_a_new_token_ask_once,
+        test_a_sign_out_during_a_refresh_stands,
+        test_the_password_dialog_is_shown_once_and_only_when_needed,
     ]
     for test in tests:
         test()

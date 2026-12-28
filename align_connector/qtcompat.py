@@ -18,11 +18,23 @@ def qt_enum(owner, group, member):
     return getattr(scope, member)
 
 
-def run_exec(target):
+def run_exec(target, *flags):
     """Run a dialog or an event loop on both bindings.
 
     PyQt5 named it ``exec_`` (``exec`` was a keyword in the Python 2 days);
     PyQt6 dropped the underscore.
     """
     runner = getattr(target, "exec", None) or getattr(target, "exec_")
-    return runner()
+    return runner(*flags)
+
+
+def discard_action(action):
+    """Delete an action QGIS's window owns, out of its keyboard shortcuts first.
+
+    QGIS 3.22 does not notice the deletion by itself: its shortcuts dialog
+    would read a dead action, and QGIS would close.
+    """
+    from qgis.gui import QgsGui
+
+    QgsGui.shortcutsManager().unregisterAction(action)
+    action.deleteLater()

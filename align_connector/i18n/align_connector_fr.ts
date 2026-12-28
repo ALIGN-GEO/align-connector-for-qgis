@@ -41,8 +41,8 @@
     <message>
         <location filename="../../align_connector/form_rules.py" line="232"/>
         <location filename="../../align_connector/publish/service_form.py" line="193"/>
-        <location filename="../../align_connector/service_actions.py" line="248"/>
-        <location filename="../../align_connector/service_actions.py" line="229"/>
+        <location filename="../../align_connector/service_actions.py" line="249"/>
+        <location filename="../../align_connector/service_actions.py" line="230"/>
         <source>; </source>
         <translation> ; </translation>
     </message>
@@ -127,12 +127,12 @@
         <translation>ALIGN a répondu {}, {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="491"/>
+        <location filename="../../align_connector/publish/exporter.py" line="388"/>
         <source>ALIGN can publish vector and raster layers. “{}” is neither.</source>
         <translation>ALIGN publie des couches vecteur et raster. « {} » n'est ni l'une ni l'autre.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="229"/>
+        <location filename="../../align_connector/service_actions.py" line="230"/>
         <source>ALIGN checks these rules of “{}” only when you save: {}.</source>
         <translation>ALIGN ne vérifie ces règles de « {} » qu'à l'enregistrement : {}.</translation>
     </message>
@@ -168,7 +168,7 @@
         <translation>ALIGN n'a pas pu lancer le service d'entités</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="391"/>
+        <location filename="../../align_connector/auth/session.py" line="456"/>
         <source>ALIGN did not confirm the disconnection</source>
         <translation>ALIGN n'a pas confirmé la déconnexion</translation>
     </message>
@@ -214,7 +214,7 @@
         <translation>ALIGN a refusé l'envoi</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="250"/>
+        <location filename="../../align_connector/service_actions.py" line="251"/>
         <source>ALIGN refused to save “{}”: {}. The edits stay in the layer: correct them and save again.</source>
         <translation>ALIGN a refusé d'enregistrer « {} » : {}. Les modifications restent dans la couche : corrigez-les et enregistrez à nouveau.</translation>
     </message>
@@ -275,7 +275,7 @@
         <translation>Serveur ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="400"/>
+        <location filename="../../align_connector/service_actions.py" line="401"/>
         <source>ALIGN still refuses these layers: {}.</source>
         <translation>ALIGN refuse encore ces couches : {}.</translation>
     </message>
@@ -350,7 +350,7 @@
         <translation>Champs attributaires modifiés : {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="82"/>
+        <location filename="../../align_connector/auth/session.py" line="96"/>
         <source>Authorization failed ({}).</source>
         <translation>L'autorisation a échoué ({}).</translation>
     </message>
@@ -360,7 +360,7 @@
         <translation>Autorisation refusée</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="80"/>
+        <location filename="../../align_connector/auth/session.py" line="94"/>
         <source>Authorization was refused in the browser.</source>
         <translation>L'autorisation a été refusée dans le navigateur.</translation>
     </message>
@@ -390,7 +390,7 @@
         <translation>Des champs complexes ont été stockés en texte : {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="125"/>
+        <location filename="../../align_connector/plugin.py" line="128"/>
         <source>Connect QGIS to your ALIGN account</source>
         <translation>Connecter QGIS à votre compte ALIGN</translation>
     </message>
@@ -405,7 +405,7 @@
         <translation>Connecté à ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="301"/>
+        <location filename="../../align_connector/plugin.py" line="311"/>
         <source>Connected to ALIGN. Choose the organization in the ALIGN panel, in the Publish or Services tab.</source>
         <translation>Connecté à ALIGN. Choisissez l'organisation dans le panneau ALIGN, onglet Publier ou Services.</translation>
     </message>
@@ -427,16 +427,16 @@
     <message>
         <location filename="../../align_connector/api.py" line="73"/>
         <source>Converting this file needs {} credits; this organization has {}. Add credits in Plans &amp; Capacity, then publish again.</source>
-        <translation>Convertir ce fichier demande {} crédits ; cette organisation en a {}. Ajoutez des crédits dans Plans &amp; Capacity, puis publiez à nouveau.</translation>
+        <translation>Convertir ce fichier demande {} crédits ; cette organisation en a {}. Ajoutez des crédits dans Offres et capacité, puis publiez à nouveau.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="192"/>
+        <location filename="../../align_connector/publish/exporter.py" line="181"/>
         <source>Coordinates will be converted from {} to WGS 84 (EPSG:4326) on export; the layer itself is not changed.</source>
         <translation>Les coordonnées seront converties de {} vers WGS 84 (EPSG:4326) à l'export ; la couche elle-même n'est pas modifiée.</translation>
     </message>
     <message>
         <location filename="../../align_connector/panel/messages_view.py" line="63"/>
-        <location filename="../../align_connector/plugin.py" line="133"/>
+        <location filename="../../align_connector/plugin.py" line="136"/>
         <source>Copy diagnostic</source>
         <translation>Copier le diagnostic</translation>
     </message>
@@ -451,7 +451,7 @@
         <translation>Copier l'adresse de connexion, pour terminer dans un autre navigateur.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="96"/>
+        <location filename="../../align_connector/auth/session.py" line="110"/>
         <source>Could not complete sign-in</source>
         <translation>La connexion n'a pas pu aboutir</translation>
     </message>
@@ -466,7 +466,7 @@
         <translation>Impossible de suivre le service d'entités</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="195"/>
+        <location filename="../../align_connector/auth/session.py" line="214"/>
         <source>Could not open your browser to sign in to ALIGN.</source>
         <translation>Impossible d'ouvrir votre navigateur pour vous connecter à ALIGN.</translation>
     </message>
@@ -506,22 +506,22 @@
         <translation>La référence n'a pas pu être enregistrée</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="414"/>
+        <location filename="../../align_connector/publish/exporter.py" line="329"/>
         <source>Could not write this layer to a publishable file ({}).</source>
         <translation>Impossible d'écrire cette couche dans un fichier publiable ({}).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="179"/>
+        <location filename="../../align_connector/publish/raster.py" line="200"/>
         <source>Could not write this raster to a publishable file (GDAL error {}).</source>
         <translation>Impossible d'écrire ce raster dans un fichier publiable (erreur GDAL {}).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="181"/>
+        <location filename="../../align_connector/publish/raster.py" line="202"/>
         <source>Could not write this raster to a publishable file (the writer produced nothing).</source>
         <translation>Impossible d'écrire ce raster dans un fichier publiable (l'écriture n'a rien produit).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/webmap_task.py" line="21"/>
+        <location filename="../../align_connector/publish/webmap_task.py" line="22"/>
         <source>Creating web map “{}” on ALIGN</source>
         <translation>Création de la carte web « {} » sur ALIGN</translation>
     </message>
@@ -548,7 +548,7 @@
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="286"/>
+        <location filename="../../align_connector/plugin.py" line="296"/>
         <source>Diagnostic copied. Paste it in your bug report: it holds versions and refusals, never a token.</source>
         <translation>Diagnostic copié. Collez-le dans votre rapport de bug : il contient les versions et les refus, jamais de jeton.</translation>
     </message>
@@ -565,7 +565,7 @@
     <message>
         <location filename="../../align_connector/panel/services_view.py" line="107"/>
         <location filename="../../align_connector/service_actions.py" line="70"/>
-        <location filename="../../align_connector/service_actions.py" line="293"/>
+        <location filename="../../align_connector/service_actions.py" line="294"/>
         <source>Edit in QGIS</source>
         <translation>Éditer dans QGIS</translation>
     </message>
@@ -575,12 +575,12 @@
         <translation>Éditable</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="285"/>
+        <location filename="../../align_connector/service_actions.py" line="286"/>
         <source>Editing it from QGIS needs QGIS 3.36 or later. Its OGC API Features address: {}</source>
         <translation>L'éditer depuis QGIS demande QGIS 3.36 ou plus récent. Son adresse OGC API Features : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="287"/>
+        <location filename="../../align_connector/service_actions.py" line="288"/>
         <source>Editing them from QGIS needs QGIS 3.36 or later. Their OGC API Features addresses: {}</source>
         <translation>Les éditer depuis QGIS demande QGIS 3.36 ou plus récent. Leurs adresses OGC API Features : {}</translation>
     </message>
@@ -590,8 +590,8 @@
         <translation>Toutes les couches du projet peuvent être publiées.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/service_task.py" line="44"/>
-        <location filename="../../align_connector/publish/service_task.py" line="46"/>
+        <location filename="../../align_connector/publish/service_task.py" line="45"/>
+        <location filename="../../align_connector/publish/service_task.py" line="47"/>
         <source>Feature service “{}”</source>
         <translation>Service d'entités « {} »</translation>
     </message>
@@ -622,7 +622,7 @@
         <translation>Champs</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="292"/>
+        <location filename="../../align_connector/plugin.py" line="302"/>
         <source>Finish signing in from your browser, then come back to QGIS.</source>
         <translation>Terminez la connexion dans votre navigateur, puis revenez dans QGIS.</translation>
     </message>
@@ -863,7 +863,10 @@
         <translation>Nom du service</translation>
     </message>
     <message>
-        <location filename="../../align_connector/net.py" line="131"/>
+        <location filename="../../align_connector/net.py" line="245"/>
+        <location filename="../../align_connector/net.py" line="132"/>
+        <location filename="../../align_connector/net.py" line="220"/>
+        <location filename="../../align_connector/net.py" line="205"/>
         <source>Network error</source>
         <translation>Erreur réseau</translation>
     </message>
@@ -904,12 +907,12 @@
         <translation>Aucune couche donnée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="479"/>
+        <location filename="../../align_connector/plugin.py" line="489"/>
         <source>No layer of the lot was published, so the web map “{}” was not created.</source>
         <translation>Aucune couche du lot n'a été publiée, la carte web « {} » n'a donc pas été créée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="343"/>
+        <location filename="../../align_connector/publish/exporter.py" line="250"/>
         <source>No layer selected.</source>
         <translation>Aucune couche sélectionnée.</translation>
     </message>
@@ -984,7 +987,7 @@
         <translation>Un seul service d'entités, avec une couche par couche vecteur cochée : une adresse, un jeu de droits et de clés. Décochée, chaque couche devient son propre service.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="477"/>
+        <location filename="../../align_connector/publish/exporter.py" line="373"/>
         <source>Only a vector layer can be published as a feature service.</source>
         <translation>Seule une couche vecteur peut être publiée comme service d'entités.</translation>
     </message>
@@ -1009,7 +1012,7 @@
         <translation>Seuls le créateur de l'item ou un administrateur de l'organisation peuvent le remplacer. Publiez-le comme nouvelle couche.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="128"/>
+        <location filename="../../align_connector/plugin.py" line="131"/>
         <source>Open ALIGN in the browser</source>
         <translation>Ouvrir ALIGN dans le navigateur</translation>
     </message>
@@ -1026,27 +1029,27 @@
         <translation>Ouvrir en lecture</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="120"/>
+        <location filename="../../align_connector/plugin.py" line="123"/>
         <source>Open the ALIGN panel: publish layers to your Datastore and follow them</source>
         <translation>Ouvrir le panneau ALIGN : publier des couches dans votre Datastore et les suivre</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="329"/>
+        <location filename="../../align_connector/service_actions.py" line="330"/>
         <source>Opening a feature service from QGIS needs QGIS 3.36 or later. Its OGC API Features address: {}</source>
         <translation>Ouvrir un service d'entités depuis QGIS demande QGIS 3.36 ou plus récent. Son adresse OGC API Features : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="410"/>
+        <location filename="../../align_connector/service_actions.py" line="411"/>
         <source>Opens the feature service in place of the local layer, which is kept, hidden, in the group “Local originals”.</source>
         <translation>Ouvre le service d'entités à la place de la couche locale, conservée, masquée, dans le groupe « Originaux locaux ».</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="411"/>
+        <location filename="../../align_connector/service_actions.py" line="412"/>
         <source>Opens the feature services in place of the local layers, which are kept, hidden, in the group “Local originals”.</source>
         <translation>Ouvre les services d'entités à la place des couches locales, conservées, masquées, dans le groupe « Originaux locaux ».</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="405"/>
+        <location filename="../../align_connector/service_actions.py" line="406"/>
         <source>Opens the layers of the feature service in a group named after it; the local layers are kept, hidden, in the group “Local originals”.</source>
         <translation>Ouvre les couches du service d'entités dans un groupe à son nom ; les couches locales sont conservées, masquées, dans le groupe « Originaux locaux ».</translation>
     </message>
@@ -1088,12 +1091,12 @@
         <translation>Polygones</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="451"/>
+        <location filename="../../align_connector/plugin.py" line="461"/>
         <source>Preparing the feature services…</source>
         <translation>Préparation des services d'entités…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="451"/>
+        <location filename="../../align_connector/plugin.py" line="461"/>
         <source>Preparing the feature service…</source>
         <translation>Préparation du service d'entités…</translation>
     </message>
@@ -1171,8 +1174,8 @@
         <translation>Publier les couches cochées en un seul service</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="117"/>
-        <location filename="../../align_connector/plugin.py" line="180"/>
+        <location filename="../../align_connector/plugin.py" line="120"/>
+        <location filename="../../align_connector/plugin.py" line="184"/>
         <source>Publish to ALIGN…</source>
         <translation>Publier sur ALIGN…</translation>
     </message>
@@ -1306,17 +1309,17 @@
         <translation>La publication a échoué.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="411"/>
+        <location filename="../../align_connector/plugin.py" line="421"/>
         <source>Publishing {} layers to {} — follow them in the ALIGN panel.</source>
         <translation>Publication de {} couches vers {}, suivez-les dans le panneau ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/task.py" line="68"/>
+        <location filename="../../align_connector/publish/task.py" line="69"/>
         <source>Publishing “{}” to ALIGN</source>
         <translation>Publication de « {} » sur ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="407"/>
+        <location filename="../../align_connector/plugin.py" line="417"/>
         <source>Publishing “{}” to {} — follow it in the ALIGN panel.</source>
         <translation>Publication de « {} » vers {}, suivez-la dans le panneau ALIGN.</translation>
     </message>
@@ -1326,9 +1329,14 @@
         <translation>QGIS ne sait pas lire cette couche : sa source est invalide.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="137"/>
+        <location filename="../../align_connector/publish/raster.py" line="142"/>
         <source>QGIS cannot read this raster's data.</source>
         <translation>QGIS ne sait pas lire les données de ce raster.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/auth/token_store.py" line="82"/>
+        <source>QGIS could not keep your ALIGN session in its password manager.</source>
+        <translation>QGIS n'a pas pu garder votre session ALIGN dans son gestionnaire de mots de passe.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/service_layer.py" line="62"/>
@@ -1336,17 +1344,17 @@
         <translation>QGIS n'a pas pu ouvrir le service d'entités. Vous pouvez l'ajouter vous-même depuis son adresse : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="171"/>
+        <location filename="../../align_connector/publish/raster.py" line="192"/>
         <source>QGIS could not open this raster's data to write it out.</source>
         <translation>QGIS n'a pas pu ouvrir les données de ce raster pour les écrire.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/token_store.py" line="60"/>
+        <location filename="../../align_connector/auth/token_store.py" line="76"/>
         <source>QGIS' password manager must be unlocked to store your ALIGN session securely.</source>
         <translation>Le gestionnaire de mots de passe de QGIS doit être déverrouillé pour stocker votre session ALIGN en sécurité.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="311"/>
+        <location filename="../../align_connector/plugin.py" line="321"/>
         <source>QGIS's access to ALIGN was withdrawn. Sign in again.</source>
         <translation>L'accès de QGIS à ALIGN a été retiré. Reconnectez-vous.</translation>
     </message>
@@ -1371,7 +1379,7 @@
         <translation>Actualiser</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/reference_task.py" line="22"/>
+        <location filename="../../align_connector/publish/reference_task.py" line="23"/>
         <source>Registering “{}” on ALIGN</source>
         <translation>Enregistrement de « {} » sur ALIGN</translation>
     </message>
@@ -1401,7 +1409,7 @@
         <translation>Remplacer {} couches</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/task.py" line="68"/>
+        <location filename="../../align_connector/publish/task.py" line="69"/>
         <source>Replacing “{}” on ALIGN</source>
         <translation>Remplacement de « {} » sur ALIGN</translation>
     </message>
@@ -1462,7 +1470,7 @@
         <translation>Services</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="138"/>
+        <location filename="../../align_connector/plugin.py" line="141"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
@@ -1497,17 +1505,17 @@
         <translation>Connectez-vous d'abord à ALIGN (menu Web › ALIGN › Se connecter à ALIGN…).</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="202"/>
+        <location filename="../../align_connector/service_actions.py" line="203"/>
         <source>Sign in to ALIGN to open this feature service.</source>
         <translation>Connectez-vous à ALIGN pour ouvrir ce service d'entités.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="373"/>
+        <location filename="../../align_connector/service_actions.py" line="374"/>
         <source>Sign in to ALIGN to read these {} layers.</source>
         <translation>Connectez-vous à ALIGN pour lire ces {} couches.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="371"/>
+        <location filename="../../align_connector/service_actions.py" line="372"/>
         <source>Sign in to ALIGN to read this layer: “{}”.</source>
         <translation>Connectez-vous à ALIGN pour lire cette couche : « {} ».</translation>
     </message>
@@ -1517,14 +1525,14 @@
         <translation>Connectez-vous à ALIGN pour voir les services d'entités de votre organisation.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="123"/>
-        <location filename="../../align_connector/plugin.py" line="255"/>
+        <location filename="../../align_connector/plugin.py" line="126"/>
+        <location filename="../../align_connector/plugin.py" line="265"/>
         <source>Sign in to ALIGN…</source>
         <translation>Se connecter à ALIGN…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="320"/>
-        <location filename="../../align_connector/service_actions.py" line="377"/>
+        <location filename="../../align_connector/plugin.py" line="330"/>
+        <location filename="../../align_connector/service_actions.py" line="378"/>
         <location filename="../../align_connector/settings_dialog.py" line="137"/>
         <source>Sign in…</source>
         <translation>Se connecter…</translation>
@@ -1536,24 +1544,24 @@
         <translation>Se déconnecter</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="252"/>
+        <location filename="../../align_connector/plugin.py" line="262"/>
         <source>Sign out of ALIGN</source>
         <translation>Se déconnecter d'ALIGN</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="250"/>
+        <location filename="../../align_connector/plugin.py" line="260"/>
         <source>Sign out of ALIGN ({})</source>
         <translation>Se déconnecter d'ALIGN ({})</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="315"/>
+        <location filename="../../align_connector/plugin.py" line="325"/>
         <source>Signed out of ALIGN.</source>
         <translation>Déconnecté d'ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="400"/>
-        <source>Signed out on this computer, but ALIGN did not confirm it: {} Revoke the device from Settings → Integrations to be sure.</source>
-        <translation>Déconnecté sur cet ordinateur, mais ALIGN ne l'a pas confirmé : {} Révoquez l'appareil depuis Settings › Integrations pour être sûr.</translation>
+        <location filename="../../align_connector/auth/session.py" line="465"/>
+        <source>Signed out on this computer, but ALIGN did not confirm it ({}). Revoke the device from Settings → Integrations to be sure.</source>
+        <translation>Déconnecté sur cet ordinateur, mais ALIGN ne l'a pas confirmé ({}). Révoquez l'appareil depuis Paramètres → Intégrations pour être sûr.</translation>
     </message>
     <message>
         <location filename="../../align_connector/panel/dock.py" line="58"/>
@@ -1626,13 +1634,13 @@
         <translation>Cette adresse a répondu, mais ne connaît pas cette extension. C'est peut-être un ALIGN plus ancien, ou le mauvais serveur.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="357"/>
+        <location filename="../../align_connector/publish/exporter.py" line="264"/>
         <source>That layer has no features.</source>
         <translation>Cette couche n'a aucune entité.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="345"/>
-        <location filename="../../align_connector/publish/raster.py" line="133"/>
+        <location filename="../../align_connector/publish/exporter.py" line="252"/>
+        <location filename="../../align_connector/publish/raster.py" line="138"/>
         <source>That layer is not valid: QGIS cannot read it.</source>
         <translation>Cette couche n'est pas valide : QGIS ne sait pas la lire.</translation>
     </message>
@@ -1752,7 +1760,7 @@
         <translation>Le service d'entités est encore en préparation ; il apparaîtra dans votre Datastore quand il sera prêt.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="431"/>
+        <location filename="../../align_connector/plugin.py" line="441"/>
         <source>The feature service “{}” was not created: {} could not be sent. The layers that were sent are in your Datastore.</source>
         <translation>Le service d'entités « {} » n'a pas été créé : {} n'a pas pu être envoyé. Les couches envoyées sont dans votre Datastore.</translation>
     </message>
@@ -1842,19 +1850,29 @@
         <translation>La plage d'échelles de la couche n'est pas transmise : elle s'affiche à tous les niveaux de zoom.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/service_task.py" line="159"/>
+        <location filename="../../align_connector/publish/service_task.py" line="161"/>
         <source>The layers are stored in your Datastore, but they did not become feature services: {}</source>
         <translation>Les couches sont enregistrées dans votre Datastore, mais ne sont pas devenues des services d'entités : {}</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/service_task.py" line="152"/>
+        <location filename="../../align_connector/publish/service_task.py" line="154"/>
         <source>The layers are stored in your Datastore, but they did not become the feature service “{}”: {}</source>
         <translation>Les couches sont enregistrées dans votre Datastore, mais ne sont pas devenues le service d'entités « {} » : {}</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/task.py" line="63"/>
+        <source>The organization currently has: {}.</source>
+        <translation>L'organisation dispose actuellement de : {}.</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/symbology.py" line="138"/>
         <source>The outline's opacity is not transmitted: it is drawn opaque.</source>
         <translation>L'opacité du contour n'est pas transmise : il est tracé opaque.</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/guard.py" line="32"/>
+        <source>The plugin met an unexpected problem ({}).</source>
+        <translation>Le plugin a rencontré un problème imprévu ({}).</translation>
     </message>
     <message>
         <location filename="../../align_connector/panel/outcome.py" line="73"/>
@@ -1872,7 +1890,7 @@
         <translation>La publication s'est terminée après une interruption : les nombres affichés peuvent être incomplets.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/net.py" line="69"/>
+        <location filename="../../align_connector/net.py" line="74"/>
         <source>The request failed.</source>
         <translation>La requête a échoué.</translation>
     </message>
@@ -1912,7 +1930,7 @@
         <translation>La carte web n'a pas pu être créée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="413"/>
+        <location filename="../../align_connector/plugin.py" line="423"/>
         <source>The web map “{}” will be created once they have all landed.</source>
         <translation>La carte web « {} » sera créée quand elles seront toutes arrivées.</translation>
     </message>
@@ -1942,12 +1960,12 @@
         <translation>Il ne reste pas assez d'espace dans le Datastore de cette organisation.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="355"/>
+        <location filename="../../align_connector/publish/exporter.py" line="262"/>
         <source>There is nothing to publish: the selection is empty.</source>
         <translation>Il n'y a rien à publier : la sélection est vide.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="415"/>
+        <location filename="../../align_connector/plugin.py" line="425"/>
         <source>They will make one feature service, “{}”.</source>
         <translation>Elles formeront un seul service d'entités, « {} ».</translation>
     </message>
@@ -1977,7 +1995,7 @@
         <translation>Ce fichier est trop volumineux pour qu'ALIGN le prépare à l'affichage.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="492"/>
+        <location filename="../../align_connector/publish/exporter.py" line="389"/>
         <source>This layer</source>
         <translation>Cette couche</translation>
     </message>
@@ -1987,7 +2005,7 @@
         <translation>Cette couche a plus de {} entités, la limite d'une couche publiée.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="186"/>
+        <location filename="../../align_connector/publish/exporter.py" line="175"/>
         <source>This layer has no coordinate reference system. Set one (Layer Properties, Source) before publishing.</source>
         <translation>Cette couche n'a pas de système de coordonnées. Définissez-en un (Propriétés de la couche, Source) avant de publier.</translation>
     </message>
@@ -1999,12 +2017,12 @@
     <message>
         <location filename="../../align_connector/panel/org_choice.py" line="26"/>
         <source>This organization does not allow the ALIGN Connector. An owner or admin can turn it on in Settings → Integrations.</source>
-        <translation>Cette organisation n'autorise pas ALIGN Connector. Un propriétaire ou un administrateur peut l'activer dans Settings → Integrations.</translation>
+        <translation>Cette organisation n'autorise pas ALIGN Connector. Un propriétaire ou un administrateur peut l'activer dans Paramètres → Intégrations.</translation>
     </message>
     <message>
         <location filename="../../align_connector/api.py" line="86"/>
         <source>This organization has not enabled the QGIS plugin for its members. An owner or admin can turn it on in Settings → Integrations.</source>
-        <translation>Cette organisation n'a pas activé le plugin QGIS pour ses membres. Un propriétaire ou un administrateur peut l'activer dans Settings → Integrations.</translation>
+        <translation>Cette organisation n'a pas activé le plugin QGIS pour ses membres. Un propriétaire ou un administrateur peut l'activer dans Paramètres → Intégrations.</translation>
     </message>
     <message>
         <location filename="../../align_connector/auth/loopback.py" line="61"/>
@@ -2012,7 +2030,7 @@
         <translation>Cette page n'a pas été ouverte par QGIS. Vous pouvez la fermer.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="163"/>
+        <location filename="../../align_connector/publish/raster.py" line="171"/>
         <source>This raster has no pixels to write.</source>
         <translation>Ce raster n'a aucun pixel à écrire.</translation>
     </message>
@@ -2022,7 +2040,7 @@
         <translation>Couches de tuiles pour la carte web : {}.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="76"/>
+        <location filename="../../align_connector/auth/session.py" line="90"/>
         <source>Timed out waiting for the browser. Nothing was granted.</source>
         <translation>Délai dépassé en attendant le navigateur. Rien n'a été accordé.</translation>
     </message>
@@ -2063,7 +2081,7 @@
         <translation>Envoi…</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="135"/>
+        <location filename="../../align_connector/plugin.py" line="138"/>
         <source>Versions, addresses and the last refusals for a bug report; never a token</source>
         <translation>Versions, adresses et derniers refus pour un rapport de bug ; jamais de jeton</translation>
     </message>
@@ -2096,7 +2114,7 @@
         <translation>Titre de la carte web</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="498"/>
+        <location filename="../../align_connector/plugin.py" line="508"/>
         <source>Web map “{}”</source>
         <translation>Carte web « {} »</translation>
     </message>
@@ -2116,7 +2134,7 @@
         <translation>Ce que ces couches contiennent, d'où elles viennent, quand elles ont été collectées : ce qu'un collègue devrait savoir avant de les utiliser.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="140"/>
+        <location filename="../../align_connector/plugin.py" line="143"/>
         <source>Which ALIGN this plugin talks to, and who you are on it</source>
         <translation>À quel ALIGN cette extension parle, et qui vous y êtes</translation>
     </message>
@@ -2154,7 +2172,7 @@
         <translation>Vous n'appartenez encore à aucune organisation ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="164"/>
+        <location filename="../../align_connector/service_actions.py" line="165"/>
         <source>You may not edit this feature service: it opens for reading.</source>
         <translation>Vous ne pouvez pas éditer ce service d'entités : il s'ouvre en lecture.</translation>
     </message>
@@ -2185,13 +2203,13 @@
         <translation>Votre session ALIGN a expiré. Reconnectez-vous pour publier.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="313"/>
+        <location filename="../../align_connector/plugin.py" line="323"/>
         <location filename="../../align_connector/services_api.py" line="22"/>
         <source>Your ALIGN session has expired. Sign in again.</source>
         <translation>Votre session ALIGN a expiré. Reconnectez-vous.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/plugin.py" line="130"/>
+        <location filename="../../align_connector/plugin.py" line="133"/>
         <source>Your Datastore and your maps, in the web application</source>
         <translation>Votre Datastore et vos cartes, dans l'application web</translation>
     </message>
@@ -2203,7 +2221,7 @@
     <message>
         <location filename="../../align_connector/api.py" line="53"/>
         <source>Your organization does not have enough credits to convert this file. Add credits in Plans &amp; Capacity, then publish again.</source>
-        <translation>Votre organisation n'a pas assez de crédits pour convertir ce fichier. Ajoutez des crédits dans Plans &amp; Capacity, puis publiez à nouveau.</translation>
+        <translation>Votre organisation n'a pas assez de crédits pour convertir ce fichier. Ajoutez des crédits dans Offres et capacité, puis publiez à nouveau.</translation>
     </message>
     <message>
         <location filename="../../align_connector/api.py" line="55"/>
@@ -2216,7 +2234,7 @@
         <translation>Votre rôle dans cette organisation ne permet pas à ALIGN Connector d'y agir.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="248"/>
+        <location filename="../../align_connector/service_actions.py" line="249"/>
         <source>a rule ALIGN checks when it saves refused a value</source>
         <translation>une règle qu'ALIGN vérifie à l'enregistrement a refusé une valeur</translation>
     </message>
@@ -2319,7 +2337,7 @@
         <translation>carte de chaleur</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="191"/>
+        <location filename="../../align_connector/publish/exporter.py" line="180"/>
         <source>its custom coordinate system</source>
         <translation>son système de coordonnées personnalisé</translation>
     </message>
@@ -2356,9 +2374,9 @@
         <translation>maillage</translation>
     </message>
     <message>
-        <location filename="../../align_connector/auth/session.py" line="403"/>
-        <source>no answer from the server.</source>
-        <translation>aucune réponse du serveur.</translation>
+        <location filename="../../align_connector/auth/session.py" line="468"/>
+        <source>no answer from the server</source>
+        <translation>pas de réponse du serveur</translation>
     </message>
     <message>
         <location filename="../../align_connector/publish/symbology.py" line="189"/>
@@ -2474,6 +2492,16 @@
         <translation>la distance de regroupement</translation>
     </message>
     <message>
+        <location filename="../../align_connector/publish/vector_writer.py" line="144"/>
+        <source>the coordinates of feature {} cannot be converted</source>
+        <translation>les coordonnées de l'entité {} ne peuvent pas être converties</translation>
+    </message>
+    <message>
+        <location filename="../../align_connector/publish/vector_writer.py" line="115"/>
+        <source>the file kept {} of {} features</source>
+        <translation>le fichier a gardé {} entités sur {}</translation>
+    </message>
+    <message>
         <location filename="../../align_connector/publish/symbology.py" line="313"/>
         <source>the first rule</source>
         <translation>la première règle</translation>
@@ -2506,12 +2534,12 @@
         <translation>le symbole ne nomme aucun fichier SVG</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="400"/>
+        <location filename="../../align_connector/publish/exporter.py" line="318"/>
         <source>the writer produced an empty file</source>
         <translation>l'écriture a produit un fichier vide</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/exporter.py" line="412"/>
+        <location filename="../../align_connector/publish/exporter.py" line="315"/>
         <source>the writer refused the layer</source>
         <translation>l'écriture a refusé la couche</translation>
     </message>
@@ -2581,7 +2609,7 @@
         <translation>{} services d'entités éditables sont prêts dans {} sur ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/service_task.py" line="47"/>
+        <location filename="../../align_connector/publish/service_task.py" line="48"/>
         <source>{} feature services</source>
         <translation>{} services d'entités</translation>
     </message>
@@ -2626,7 +2654,7 @@
         <translation>{} mots-clés</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="323"/>
+        <location filename="../../align_connector/service_actions.py" line="324"/>
         <source>{} layers are in editing mode: save each one to write its changes to ALIGN.</source>
         <translation>{} couches sont en mode édition : enregistrez chacune pour écrire ses modifications sur ALIGN.</translation>
     </message>
@@ -2757,13 +2785,13 @@
         <translation>« {} » est une couche de service : enregistrez-la comme référence depuis le panneau ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/publish/raster.py" line="144"/>
+        <location filename="../../align_connector/publish/raster.py" line="149"/>
         <source>“{}” is a {} connection, not a dataset: there is no file to publish. Remote services are added to ALIGN from the web application.</source>
         <translation>« {} » est une connexion {}, pas un jeu de données : il n'y a pas de fichier à publier. Les services distants s'ajoutent à ALIGN depuis l'application web.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="350"/>
-        <location filename="../../align_connector/service_actions.py" line="178"/>
+        <location filename="../../align_connector/service_actions.py" line="351"/>
+        <location filename="../../align_connector/service_actions.py" line="179"/>
         <source>“{}” is in editing mode: save to write the changes to ALIGN.</source>
         <translation>« {} » est en mode édition : enregistrez pour écrire les modifications sur ALIGN.</translation>
     </message>
@@ -2778,13 +2806,13 @@
         <translation>« {} » est maintenant dans {} sur ALIGN.</translation>
     </message>
     <message>
-        <location filename="../../align_connector/service_actions.py" line="352"/>
+        <location filename="../../align_connector/service_actions.py" line="353"/>
         <source>“{}” is open for reading.</source>
         <translation>« {} » est ouverte en lecture.</translation>
     </message>
     <message>
         <location filename="../../align_connector/panel/outcome.py" line="166"/>
-        <location filename="../../align_connector/publish/service_task.py" line="156"/>
+        <location filename="../../align_connector/publish/service_task.py" line="158"/>
         <source>“{}” is stored in your Datastore, but it did not become a feature service: {}</source>
         <translation>« {} » est enregistré dans votre Datastore, mais n'est pas devenu un service d'entités : {}</translation>
     </message>

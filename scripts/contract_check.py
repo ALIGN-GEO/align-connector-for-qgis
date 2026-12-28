@@ -26,8 +26,8 @@ SOURCES = {path.relative_to(REPO).as_posix(): ast.parse(path.read_text(encoding=
 FROM_QGIS = {"qgis", "osgeo"}
 #: Python 3.9 has no sys.stdlib_module_names: the ones the plugin uses.
 STANDARD = {
-    "base64", "binascii", "collections", "configparser", "contextlib", "datetime", "hashlib", "html", "http", "json", "math",
-    "os", "platform", "re", "secrets", "shutil", "socket", "tempfile", "threading", "time", "unicodedata", "urllib", "zipfile",
+    "base64", "binascii", "collections", "configparser", "contextlib", "datetime", "functools", "hashlib", "html", "http", "json", "math",
+    "os", "platform", "re", "secrets", "shutil", "socket", "tempfile", "threading", "time", "traceback", "unicodedata", "urllib", "zipfile",
 }
 #: Text that is not shown to the user, or is in English on purpose (the
 #: diagnostic is for the support; the others are QGIS expressions).
@@ -90,7 +90,9 @@ def every_sentence_can_be_translated():
                 excused.add(id(node.value))  # a docstring
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in excused:
-                if re.match(r"[A-Z][\w’']* [\w ,“”{}]+ ?\w+", node.value) and node.value not in NAMES:
+                opens = re.match(r"[A-Z][\w’']* [\w ,“”{}]+ ?\w+", node.value)
+                completed = "{" in node.value and re.search(r"[A-Za-z’']+ [a-z’']+ [a-z’']+", node.value)
+                if (opens or completed) and node.value not in NAMES:
                     problems.append("{}:{} “{}”".format(name, node.lineno, node.value[:60]))
     return problems
 

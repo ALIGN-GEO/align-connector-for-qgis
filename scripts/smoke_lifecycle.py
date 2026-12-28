@@ -109,7 +109,22 @@ def main() -> int:
         return 1
     layer_actions = [call[0][0] for call in iface.addCustomActionForLayerType.call_args_list]
 
+    # QGIS lists every action of its window in its keyboard shortcuts. An action
+    # deleted while still listed closes QGIS 3.22 when that dialog opens.
+    from qgis.gui import QgsGui
+
+    shortcuts = QgsGui.shortcutsManager()
+    own = len(shortcuts.listActions())  # QGIS 4 lists some of its own from the start
+    shortcuts.registerAllChildren(main_window)
+    if len(shortcuts.listActions()) == own:
+        print("FAIL: no action reached the keyboard shortcuts, the check below would prove nothing")
+        return 1
+
+    label = action.text()
     plugin.unload()
+    if len(shortcuts.listActions()) != own:
+        print("FAIL: unload left {} action(s) in QGIS's keyboard shortcuts".format(len(shortcuts.listActions()) - own))
+        return 1
 
     if iface.removeDockWidget.call_count != 1 or iface.removeDockWidget.call_args[0][0] is not dock:
         print("FAIL: unload did not remove the dock it added")
@@ -135,13 +150,24 @@ def main() -> int:
         print("FAIL: unload removed a different set of actions than initGui registered")
         return 1
 
+    # QGIS's window owns the actions: out of the menus is not out of QGIS.
+    from qgis.PyQt.QtCore import QCoreApplication, QEvent, QObject
+
+    from align_connector.qtcompat import qt_enum
+
+    QCoreApplication.sendPostedEvents(None, qt_enum(QEvent, "Type", "DeferredDelete"))
+    left = main_window.findChildren(QObject)
+    if left:
+        print("FAIL: unload left in QGIS's window: {}".format([type(child).__name__ for child in left]))
+        return 1
+
     # A second unload must not raise: QGIS may call it more than once.
     plugin.unload()
 
     print(
         "OK — loads, registers %d action(s) under %s (toolbar: '%s'), one dock, "
         "%d layer context entr%s, unloads cleanly"
-        % (len(registered), menu_title, action.text(), len(layer_actions), "y" if len(layer_actions) == 1 else "ies")
+        % (len(registered), menu_title, label, len(layer_actions), "y" if len(layer_actions) == 1 else "ies")
     )
     return 0
 

@@ -12,6 +12,7 @@ from qgis.core import QgsTask
 
 from .. import api
 from ..i18n import tr
+from .guard import guarded
 
 
 class ComposeWebMapTask(QgsTask):
@@ -37,6 +38,7 @@ class ComposeWebMapTask(QgsTask):
         self.error_code = None
         self.needs_sign_in = False
 
+    @guarded
     def run(self):
         try:
             answer = api.create_web_map(

@@ -61,6 +61,12 @@ def test_both_source_dialects_read_the_same_way():
     datasource = uri.parse(" url='https://wfs.example/ows?map=x' typename='ns:parcels' version='2.0.0' srsname='EPSG:4326' restrictToRequestBBOX='1' ")
     check(datasource == {"url": "https://wfs.example/ows?map=x", "typename": "ns:parcels", "version": "2.0.0", "srsname": "EPSG:4326", "restrictToRequestBBOX": "1"}, datasource)
     check(uri.parse("") == {}, "nothing reads as nothing")
+    # A project saved by QGIS 4 and opened by an older one, which leaves the address encoded.
+    registry, uri._registry = uri._registry, lambda _provider, _source: {"type": "xyz", "url": "https%3A%2F%2Ftile.example%2F%7Bz%7D%2F%7Bx%7D%2F%7By%7D.png"}
+    try:
+        check(uri.decode("wms", "")["url"] == "https://tile.example/{z}/{x}/{y}.png", "an encoded address is read")
+    finally:
+        uri._registry = registry
 
 
 # -- per provider ----------------------------------------------------------------

@@ -33,27 +33,16 @@ and lets the publish through; dropping the field would be quieter and worse.
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
+import contextlib
 import os
 import re
+import shutil
 import tempfile
 
-from qgis.core import (
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsFeature,
-    QgsFields,
-    QgsField,
-    QgsProject,
-    QgsVectorFileWriter,
-    QgsRasterLayer,
-    QgsVectorLayer,
-    QgsVectorTileLayer,
-    QgsWkbTypes,
-)
-from qgis.PyQt.QtCore import QVariant
+from qgis.core import QgsRasterLayer, QgsVectorFileWriter, QgsVectorLayer, QgsVectorTileLayer
 
 from ..i18n import tr
-from ..qtcompat import qt_enum
+from .vector_writer import VectorSnapshot, WriteFailed, write_snapshot
 
 #: Formats we can write, best first. `(driver, extension, content type)`.
 _FORMATS = (
@@ -246,97 +235,15 @@ def passthrough_source_of(layer, selected_only=False):
     return ready
 
 
-#: Attribute types no vector format can store, serialised to JSON text instead.
-#: Qt's numeric type ids (QMetaType::QVariantMap, QVariantList, QStringList,
-#: QVariantHash), stable across Qt5 and Qt6: QGIS 3 answers ``field.type()``
-#: with a ``QVariant.Type`` (an int on PyQt5), QGIS 4 with a ``QMetaType.Type``
-#: enum member, and the id is what both agree on (TCK-2180).
-_COMPLEX_TYPE_IDS = frozenset((8, 9, 11, 28))
-
-
-def _type_id(qt_type):
-    return getattr(qt_type, "value", qt_type)
-
-
-def _is_complex(field):
-    return _type_id(field.type()) in _COMPLEX_TYPE_IDS
-
-
-def _string_type():
-    """The field type of a text column, for the QgsField constructor at hand.
-
-    QGIS 3.38 introduced the ``QMetaType`` overload and QGIS 4 keeps only
-    that one; older releases take ``QVariant.String``.
-    """
-    try:
-        from qgis.PyQt.QtCore import QMetaType
-
-        return QMetaType.Type.QString
-    except (ImportError, AttributeError):
-        return QVariant.String
-
-
-def _as_text(value):
-    """A JSON rendering of a complex value, stable enough to be read back."""
-    import json
-
-    try:
-        return json.dumps(value, ensure_ascii=False, default=str)
-    except (TypeError, ValueError):
-        return str(value)
-
-
-def flatten_complex_fields(layer, selected_only=False):
-    """Return a layer whose complex attributes are JSON text.
-
-    Returns the original layer untouched when there is nothing to flatten —
-    the common case, and the one that must stay free.
-
-    :returns: ``(layer_to_write, flattened_field_names)``
-    """
-    complex_names = [f.name() for f in layer.fields() if _is_complex(f)]
-    if not complex_names:
-        return layer, []
-
-    fields = QgsFields()
-    for field in layer.fields():
-        if _is_complex(field):
-            fields.append(QgsField(field.name(), _string_type()))
-        else:
-            fields.append(field)
-
-    flat = QgsVectorLayer(QgsWkbTypes.displayString(layer.wkbType()), layer.name(), "memory")
-    # The copy keeps the layer's own system, whatever it is; the writer is what
-    # brings it to WGS 84, once, for the copy and the original alike.
-    flat.setCrs(layer.crs())
-    flat.dataProvider().addAttributes(fields.toList())
-    flat.updateFields()
-
-    source = layer.getSelectedFeatures() if selected_only else layer.getFeatures()
-    written = []
-    for feature in source:
-        copy = QgsFeature(flat.fields())
-        copy.setGeometry(feature.geometry())
-        values = []
-        for field in layer.fields():
-            value = feature[field.name()]
-            values.append(_as_text(value) if _is_complex(field) else value)
-        copy.setAttributes(values)
-        written.append(copy)
-    flat.dataProvider().addFeatures(written)
-    flat.updateExtents()
-
-    return flat, complex_names
-
-
-def export_layer(layer, selected_only=False, target_dir=None, keep_crs=False):
-    """Write ``layer`` to a temporary file, in WGS 84.
+def prepare_layer(layer, selected_only=False, keep_crs=False):
+    """Read what the export of ``layer`` needs, on the interface thread.
 
     :param selected_only: write only the selected features
     :param keep_crs: a feature-service publish: keep the layer's system when it
         has an EPSG code (:func:`service_crs_plan`)
-    :returns: an :class:`ExportResult`
-    :raises ExportFailed: when nothing could be written, or when the layer has
+    :returns: a function to call in any thread, which writes the file (in
+        WGS 84) and answers an :class:`ExportResult`
+    :raises ExportFailed: when there is nothing to write, or when the layer has
         no coordinate reference system
     """
     if layer is None:
@@ -349,8 +256,8 @@ def export_layer(layer, selected_only=False, target_dir=None, keep_crs=False):
     if plan == REFUSE:
         raise ExportFailed(reprojection_notice(crs.authid(), crs.isValid()))
 
-    feature_count = layer.selectedFeatureCount() if selected_only else layer.featureCount()
-    if feature_count == 0:
+    snapshot = VectorSnapshot(layer, selected_only)
+    if snapshot.count == 0:
         raise ExportFailed(
             tr("There is nothing to publish: the selection is empty.")
             if selected_only
@@ -362,78 +269,64 @@ def export_layer(layer, selected_only=False, target_dir=None, keep_crs=False):
     ready = passthrough_source_of(layer, selected_only)
     if ready is not None:
         path, extension, content_type = ready
-        return ExportResult(
+        result = ExportResult(
             path=path,
-            filename=safe_basename(layer.name(), extension),
+            filename=safe_basename(snapshot.name, extension),
             content_type=content_type,
             workdir=None,
             reused_source=True,
             source_crs=crs.authid() or None,
         )
+        return lambda: result
+    return lambda: _write_vector(snapshot, plan)
 
-    directory = target_dir or tempfile.mkdtemp(prefix="align-publish-")
+
+def export_layer(layer, selected_only=False, keep_crs=False):
+    """:func:`prepare_layer` and its writing, in one go."""
+    return prepare_layer(layer, selected_only, keep_crs)()
+
+
+def _write_vector(snapshot, plan):
+    """The file, in the best format this QGIS writes. Runs in the task thread."""
+    with writing_folder() as directory:
+        return _write_first_accepted(snapshot, plan, directory)
+
+
+@contextlib.contextmanager
+def writing_folder():
+    """A folder of our own for the file. A write that fails leaves nothing
+    of the user's data behind; one that succeeds hands the folder over."""
+    directory = tempfile.mkdtemp(prefix="align-publish-")
+    try:
+        yield directory
+    except BaseException:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+
+
+def _write_first_accepted(snapshot, plan, directory):
     last_error = None
-
-    # A flattened copy already holds only the requested features, so the
-    # writer must not filter a second time.
-    source, flattened = flatten_complex_fields(layer, selected_only=selected_only)
-    only_selected = bool(selected_only) and source is layer
-
     for driver, extension, content_type in available_formats():
-        filename = safe_basename(layer.name(), extension)
+        filename = safe_basename(snapshot.name, extension)
         path = os.path.join(directory, filename)
-
-        options = QgsVectorFileWriter.SaveVectorOptions()
-        options.driverName = driver
-        options.fileEncoding = "UTF-8"
-        options.onlySelectedFeatures = only_selected
-        if plan == TRANSFORM:
-            options.ct = QgsCoordinateTransform(
-                crs,
-                QgsCoordinateReferenceSystem(TARGET_AUTHID),
-                QgsProject.instance().transformContext(),
-            )
-
-        error, message = _write(source, path, options)
-        if error == qt_enum(QgsVectorFileWriter, "WriterError", "NoError"):
-            if not os.path.exists(path) or os.path.getsize(path) == 0:
-                last_error = tr("the writer produced an empty file")
-                continue
-            return ExportResult(
-                path=path,
-                filename=filename,
-                content_type=content_type,
-                workdir=directory,
-                flattened=flattened,
-                source_crs=crs.authid() or None,
-                reprojected=plan == TRANSFORM,
-            )
-
-        last_error = message or tr("the writer refused the layer")
-
+        try:
+            write_snapshot(snapshot, path, driver, TARGET_AUTHID if plan == TRANSFORM else None)
+        except WriteFailed as exc:
+            last_error = str(exc) or tr("the writer refused the layer")
+            continue
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            last_error = tr("the writer produced an empty file")
+            continue
+        return ExportResult(
+            path=path,
+            filename=filename,
+            content_type=content_type,
+            workdir=directory,
+            flattened=snapshot.complex_fields(),
+            source_crs=snapshot.crs.authid() or None,
+            reprojected=plan == TRANSFORM,
+        )
     raise ExportFailed(tr("Could not write this layer to a publishable file ({}).").format(last_error))
-
-
-def _write(layer, path, options):
-    """Call whichever writer this QGIS build exposes.
-
-    ``writeAsVectorFormatV3`` is the current API; older builds in our supported
-    range only have V2. The difference is the shape of the return value, not
-    the behaviour — so it is absorbed here rather than in the caller.
-
-    The transformation context is the project's: it carries the datum shifts
-    and grids the user chose, which a bare context would silently drop.
-    """
-    context = QgsProject.instance().transformContext()
-
-    if hasattr(QgsVectorFileWriter, "writeAsVectorFormatV3"):
-        result = QgsVectorFileWriter.writeAsVectorFormatV3(layer, path, context, options)
-    else:  # pragma: no cover — only reachable on older QGIS builds
-        result = QgsVectorFileWriter.writeAsVectorFormatV2(layer, path, context, options)
-
-    error = result[0]
-    message = result[1] if len(result) > 1 else ""
-    return error, message
 
 
 # ---------------------------------------------------------------------------
@@ -464,31 +357,40 @@ def publishable_kind(layer):
     return None
 
 
-def export_for_publish(layer, selected_only=False, as_service=False):
-    """Write whatever this layer is into a file ALIGN accepts.
+def prepare_for_publish(layer, selected_only=False, as_service=False):
+    """Read, on the interface thread, all that writing this layer will need.
+
+    The layer and the project are never read from the task thread: see
+    ``vector_writer``.
 
     :param as_service: the layer becomes a feature service (vector only):
         its own coordinate system is kept (:func:`service_crs_plan`)
-    :returns: an :class:`ExportResult`
+    :returns: a function for the task thread, which answers an :class:`ExportResult`
     :raises ExportFailed: when the layer is of a kind the plugin does not send
     """
     kind = publishable_kind(layer)
     if as_service and kind != "vector":
         raise ExportFailed(tr("Only a vector layer can be published as a feature service."))
     if kind == "vector":
-        return export_layer(layer, selected_only=selected_only, keep_crs=as_service)
+        return prepare_layer(layer, selected_only=selected_only, keep_crs=as_service)
     if kind == "raster":
         # Imported here, not at module load: the raster half imports this
         # module for its result type, so a top-level import would be a cycle.
-        from .raster import export_raster
+        from .raster import prepare_raster
 
-        return export_raster(layer)
+        return prepare_raster(layer)
     if kind == "archive":
         from .tiles import export_archive
 
-        return export_archive(layer)
+        archive = export_archive(layer)
+        return lambda: archive
     raise ExportFailed(
         tr("ALIGN can publish vector and raster layers. “{}” is neither.").format(
             layer.name() if layer is not None else tr("This layer")
         )
     )
+
+
+def export_for_publish(layer, selected_only=False, as_service=False):
+    """:func:`prepare_for_publish` and its writing, in one go."""
+    return prepare_for_publish(layer, selected_only, as_service)()
