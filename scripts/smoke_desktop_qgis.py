@@ -41,11 +41,11 @@ MASTER = "desktop-tests-only"
 class User:
     """Clicks what a user clicks, and writes down what the screen says."""
 
-    def __init__(self, order):
+    def __init__(self, order, iface):
         from qgis.PyQt.QtCore import QTimer
         from qgis.PyQt.QtWidgets import QApplication
 
-        self.order, self.app, self.iface = order, QApplication.instance(), None
+        self.order, self.app, self.iface = order, QApplication.instance(), iface
         self.told = {"dialogs": [], "steps": [], "error": None}
         self.watch = QTimer()
         self.watch.timeout.connect(self._answer_dialog)
@@ -56,13 +56,16 @@ class User:
 
     def _sit_down(self):
         """This starts before QGIS has a window: a dialog can come that early."""
-        import qgis.utils
-
-        if self.app.activeModalWidget() or not qgis.utils.iface or not qgis.utils.iface.mainWindow().isVisible():
+        if self.app.activeModalWidget() or not self.iface.mainWindow().isVisible():
             return
         self.start.stop()
-        self.iface = qgis.utils.iface
         self.visit()
+
+    def initGui(self):  # noqa: N802 — name imposed by the QGIS plugin API
+        pass
+
+    def unload(self):
+        pass
 
     def _answer_dialog(self):
         """QGIS's own dialogs block it: the master password is typed, others are noted and closed."""
@@ -239,17 +242,17 @@ def _program():
 
 def _visit(part, folder, order):
     told = os.path.join(folder, "told-{}.json".format(part))
-    environment = dict(os.environ, QT_QPA_PLATFORM="windows" if os.name == "nt" else "xcb", PYQGIS_STARTUP=os.path.join(folder, "startup.py"))
+    environment = dict(os.environ, QT_QPA_PLATFORM="windows" if os.name == "nt" else "xcb", QGIS_PLUGINPATH=order["user"])
     environment[ORDER] = json.dumps(dict(order, part=part, told=told))
     command = [_program(), "--nologo", "--noversioncheck", "--profiles-path", os.path.join(folder, "profile")]
     with open(os.path.join(folder, "qgis-{}.log".format(part)), "wb") as log:
         process = subprocess.Popen(command, env=environment, stdout=log, stderr=log)
         try:
-            process.wait(420)
+            process.wait(300)
         except subprocess.TimeoutExpired:
             if os.name == "nt":
                 shot = os.path.join(order["shots"], "timeout-{}.jpg".format(part))
-                subprocess.run(["powershell", "-NoProfile", "-Command", "Add-Type -A System.Windows.Forms,System.Drawing; $b=New-Object Drawing.Bitmap 1600,900; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('{}',[Drawing.Imaging.ImageFormat]::Jpeg)".replace("{}", shot.replace("'", "''"))])
+                subprocess.run([os.path.join(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-Command", "Add-Type -A System.Windows.Forms,System.Drawing; $b=New-Object Drawing.Bitmap 1600,900; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('{}',[Drawing.Imaging.ImageFormat]::Jpeg)".replace("{}", shot.replace("'", "''"))])
             process.kill()
             process.wait()
     if not os.path.exists(told):
@@ -287,7 +290,7 @@ def _main():
 
     flow, api = _stand_in()
     check, seen = flow.check, flow.Align
-    with tempfile.TemporaryDirectory(prefix=town.FOLDER, ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory(prefix=town.FOLDER, ignore_cleanup_errors=True) as folder, tempfile.TemporaryDirectory() as plugins:
         from qgis.core import QgsApplication, QgsProject
 
         app = QgsApplication([], True, folder)
@@ -297,17 +300,19 @@ def _main():
         project = os.path.join(folder, "ma ville.qgz")
         check(QgsProject.instance().write(project), "the project is saved")
         QgsProject.instance().clear()
-        order = {"zip": str(package.build(package.read_metadata()["version"])), "align": seen.api, "project": project,
+        order = {"zip": str(package.build(package.read_metadata()["version"])), "align": seen.api, "project": project, "user": plugins,
                  "shots": os.environ.get("ALIGN_SHOTS")}
 
         # French as the Options dialog of QGIS sets it, whatever this computer speaks.
         settings = pathlib.Path(folder, "profile", "profiles", "default", "QGIS", "QGIS3.ini")
         settings.parent.mkdir(parents=True)
-        settings.write_text("[locale]\noverrideFlag=true\nuserLocale=fr\n", encoding="utf-8")
+        settings.write_text("[locale]\noverrideFlag=true\nuserLocale=fr\n\n[PythonPlugins]\na_user=true\n", encoding="utf-8")
 
-        # PYQGIS_STARTUP runs before the plugins load, unlike --code.
-        startup = pathlib.Path(folder, "startup.py")
-        startup.write_text("import sys\nsys.path.insert(0, {})\nimport smoke_desktop_qgis\n".format(ascii(str(HERE))), encoding="ascii")
+        # The user is a plugin too. QGIS loads this extra folder first: a dialog can come as early as ALIGN's start.
+        user = pathlib.Path(order["user"], "a_user")
+        user.mkdir(parents=True)
+        (user / "metadata.txt").write_text("[general]\nname=A user\nqgisMinimumVersion=3.22\nversion=1\nauthor=tests\nemail=none\ndescription=tests\nabout=tests\n", encoding="ascii")
+        (user / "__init__.py").write_text("import sys\nsys.path.insert(0, {})\nfrom smoke_desktop_qgis import classFactory  # noqa\n".format(ascii(str(HERE))), encoding="ascii")
 
         first = _visit(1, folder, order)
         check(first["signed-in"]["button"] == "Se connecter", "the panel speaks French")
@@ -326,7 +331,9 @@ def _main():
         print("\n0 failure(s)")
 
 
-if os.environ.get(ORDER):
-    align_desktop_user = User(json.loads(os.environ[ORDER]))
-elif __name__ == "__main__":
+def classFactory(iface):  # noqa: N802 — name imposed by the QGIS plugin API
+    return User(json.loads(os.environ[ORDER]), iface)
+
+
+if __name__ == "__main__":
     main()
