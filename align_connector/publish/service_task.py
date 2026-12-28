@@ -22,6 +22,7 @@ from qgis.core import QgsTask
 from .. import api
 from ..i18n import tr
 from ..qtcompat import qt_enum
+from .guard import guarded
 from .feature_service import (
     PENDING,
     ServicePublishFailed,
@@ -83,6 +84,7 @@ class PublishServicesTask(QgsTask):
 
     # -- worker thread ------------------------------------------------------
 
+    @guarded
     def run(self):
         try:
             requested, refused = plan_services(self.entries, self._preview, self.service_title)

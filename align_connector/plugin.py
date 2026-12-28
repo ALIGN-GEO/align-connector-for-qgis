@@ -42,7 +42,7 @@ from .publish.reference_task import RegisterReferenceTask
 from .publish.service_task import PublishServicesTask
 from .publish.task import PublishLayerTask, utc_now
 from .publish.webmap_task import ComposeWebMapTask
-from .qtcompat import qt_enum, run_exec
+from .qtcompat import discard_action, qt_enum, run_exec
 from .service_actions import ServiceLayerActions
 from .settings_dialog import SettingsDialog
 
@@ -75,6 +75,7 @@ class AlignConnectorPlugin:
         self._layer_actions = []
         self._sign_in_action = None
         self.dock = None
+        self._button = None
         #: The Processing provider, registered by :meth:`initProcessing`.
         self.provider = None
         self.session = AlignSession()
@@ -104,8 +105,9 @@ class AlignConnectorPlugin:
     def initProcessing(self):  # noqa: N802 — name imposed by the QGIS plugin API
         """Register the « ALIGN » Processing provider (TCK-2181).
 
-        QGIS calls this before :meth:`initGui`, and only when ``metadata.txt``
-        says ``hasProcessingProvider=yes``. The provider carries the session,
+        QGIS calls this itself only in ``qgis_process``, for a plugin whose
+        ``metadata.txt`` says ``hasProcessingProvider=yes``. In the desktop
+        :meth:`initGui` does, or the tool is not in the toolbox. The provider carries the session,
         so an algorithm run signs as the user the panel signed in.
         """
         self.provider = AlignProcessingProvider(self.session, self.plugin_dir)
@@ -113,6 +115,7 @@ class AlignConnectorPlugin:
 
     def initGui(self):  # noqa: N802 — name imposed by the QGIS plugin API
         """Add the plugin's entry points to the QGIS interface."""
+        self.initProcessing()
         publish = self._add_action(
             self.tr("Publish to ALIGN…"),
             self.run,
@@ -160,6 +163,7 @@ class AlignConnectorPlugin:
         button.setMenu(menu)
         button.setPopupMode(qt_enum(QToolButton, "ToolButtonPopupMode", "MenuButtonPopup"))
         self._toolbar_actions.append(self.iface.addToolBarWidget(button))
+        self._button = button
 
         # The panel exists from the start, hidden: QGIS can only give a dock
         # back its saved place if the dock is there when the window is laid
@@ -206,6 +210,13 @@ class AlignConnectorPlugin:
             self.iface.removeToolBarIcon(action)
         for action in self._layer_actions:
             self.iface.removeCustomActionForLayerType(action)
+        # Taken out of the menus, an action still belongs to QGIS's window: it
+        # would stay in the keyboard shortcuts, once more at every reload.
+        for action in (*self._actions, *self._layer_actions):
+            discard_action(action)
+        if self._button is not None:
+            self._button.deleteLater()
+            self._button = None
         self._actions.clear()
         self._toolbar_actions.clear()
         self._layer_actions.clear()
@@ -386,6 +397,7 @@ class AlignConnectorPlugin:
                     replace=request.plan.replace,
                     as_service=getattr(request.plan, "as_service", False),
                     joins_service=batch.one_service_title,
+                    keep_converted=bool(batch.web_map_name),
                 )
             task.taskCompleted.connect(lambda t=task: self._on_publish_finished(t, True))
             task.taskTerminated.connect(lambda t=task: self._on_publish_finished(t, False))
@@ -524,6 +536,8 @@ class AlignConnectorPlugin:
             # A feature service is edited in place, never replaced by a new
             # file: the layer must not offer to replace it next time.
             return
+        if getattr(task, "kept_existing", False):
+            return  # nothing was sent: the memory is still right
         layer = QgsProject.instance().mapLayer(layer_id)
         if layer is None:
             return
@@ -534,6 +548,7 @@ class AlignConnectorPlugin:
             org_name=task.org_name,
             title=task.asset_name,
             published_at=utc_now(),
+            servable_asset_id=getattr(task, "servable_asset_id", None),
         )
 
     def _on_publish_finished(self, task, succeeded):

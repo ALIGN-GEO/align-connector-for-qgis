@@ -14,6 +14,8 @@ pure, and it is what this script holds (TCK-2199):
 * a layer with no usable system is refused, with the sentence that says what
   to fix, before any byte moves.
 
+Contract (CONTRAT.md): @QG-2
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

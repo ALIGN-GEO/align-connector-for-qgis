@@ -40,22 +40,38 @@ class MasterPasswordRequired(Exception):
     """
 
 
+#: The user closed QGIS' password dialog: not asked again by a mere reading.
+_declined = False
+
+
 def _manager():
     return QgsApplication.authManager()
 
 
+def _unlock(insist=False):
+    """Whether the store is usable. QGIS asks for its master password at most
+    once per QGIS session, unless the user is the one asking (``insist``):
+    the menu, the panel and the signer all read at start, and a dialog closed
+    came back seven times."""
+    global _declined
+    manager = _manager()
+    if manager.masterPasswordIsSet():
+        return True
+    if _declined and not insist:
+        return False
+    # verify=True lets QGIS prompt and validate; it returns False if the user
+    # cancels or gets it wrong.
+    _declined = not manager.setMasterPassword(True)
+    return not _declined
+
+
 def ensure_unlocked():
-    """Make sure the credential store is usable, prompting once if needed.
+    """Make sure the credential store is usable, prompting if needed.
 
     QGIS asks the user to create or enter the master password. If they decline,
     we stop — writing the token anywhere else would defeat the point.
     """
-    manager = _manager()
-    if manager.masterPasswordIsSet():
-        return
-    # verify=True lets QGIS prompt and validate; it returns False if the user
-    # cancels or gets it wrong.
-    if not manager.setMasterPassword(True):
+    if not _unlock(insist=True):
         raise MasterPasswordRequired(
             tr("QGIS' password manager must be unlocked to store your ALIGN session securely.")
         )
@@ -63,10 +79,14 @@ def ensure_unlocked():
 
 def _write(key, value):
     if not _manager().storeAuthSetting(key, value, True):
-        raise RuntimeError("could not write {} to the QGIS credential store".format(key))
+        raise RuntimeError(tr("QGIS could not keep your ALIGN session in its password manager."))
 
 
 def _read(key):
+    # Asked first: reading unlocks the store before it looks, so a user who
+    # never signed in was asked for a master password at every QGIS start.
+    if not _manager().existsAuthSetting(key) or not _unlock():
+        return None
     value = _manager().authSetting(key, "", True)
     return value or None
 

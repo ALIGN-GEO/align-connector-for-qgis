@@ -252,7 +252,7 @@ def test_the_connector_refusals_name_the_roles_alike_in_french():
     ]
     check(len(sentences) == 2, "both sentences are translated: {}".format(sentences))
     check(all("propriétaire ou un administrateur" in text for text in sentences), "the same words for the roles: {}".format(sentences))
-    check(all("Settings → Integrations" in text for text in sentences), "and the same path, as the source writes it: {}".format(sentences))
+    check(all("Paramètres → Intégrations" in text for text in sentences), "and the same path, as ALIGN's French screens write it: {}".format(sentences))
 
 
 def test_the_publish_box_says_the_validated_label_in_french():

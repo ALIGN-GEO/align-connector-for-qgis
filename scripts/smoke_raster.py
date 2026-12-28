@@ -16,6 +16,8 @@ before a single byte moves.
 * a WMS layer is a connection, not a dataset, and is refused with a sentence
   that says so instead of an empty upload.
 
+Contract (CONTRAT.md): @QG-4 @QG-6
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

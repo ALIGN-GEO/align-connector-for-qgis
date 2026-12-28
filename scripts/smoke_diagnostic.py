@@ -12,6 +12,8 @@ takes plain values. What is proven here:
   through a message is masked, and the account identity is never read;
 * the history is bounded to ``MAX_HISTORY`` entries, newest first.
 
+Contract (CONTRAT.md): @QG-19
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

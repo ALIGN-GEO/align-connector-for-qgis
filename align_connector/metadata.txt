@@ -7,7 +7,37 @@ about=Sign in to ALIGN from QGIS and publish a layer to your organization's Data
 version=0.8.0
 author=Geo Nova
 email=contact@aligngeo.com
-changelog=0.8.0 (2026-10-27)
+changelog=0.8.0 (not released yet)
+    A web map closer to the QGIS project, checked side by side on QGIS 3.44
+    and 4.2: classified layers keep their opacity, widths, sizes and
+    outlines; a polygon drawn with its outline only, or without outline,
+    stays so; a layer without symbol stays invisible; on QGIS 4, "no brush"
+    and dashed lines are read right. What is simplified is named before the send:
+    hatching, dashes, scale range, blending mode, classes that differ by
+    more than their colour.
+    A FlatGeobuf or GeoParquet layer that is filtered, limited to one geometry
+    type, being edited, or has joined or calculated fields is sent as the
+    layer is, no longer as its whole file.
+    Publishing no longer risks closing QGIS: the layer was read by two parts
+    of QGIS at once. It is now read when you click, then written apart.
+    Several layers sent together no longer risk freezing QGIS: every request
+    is now made from one place.
+    A feature without geometry is no longer lost on QGIS 3.22.
+    The connection key does not follow a redirect to another server.
+    The connection key is no longer kept by QGIS's network cache on your disk.
+    QGIS no longer asks for its master password at every start when you never
+    signed in, and asks once, not seven times, when you close that dialog.
+    A connection renewed by two parts of the plugin at once no longer ends.
+    Disabling the plugin leaves nothing of it behind in QGIS.
+    The Processing algorithm is in the toolbox: before, only qgis_process had it.
+    A class hidden in QGIS: the plugin says that its features are sent too.
+    Publishing a project again keeps its rasters on the new web map: ALIGN
+    cannot replace a converted item in place, so the one it has is used, and
+    the panel says so.
+    Error messages that stayed in English in a French QGIS are translated, and
+    a lost connection no longer claims that the transfer can be resumed.
+    WMTS layers of the French Geoplateforme (data.geopf.fr) are accepted.
+    "Test connection" in the settings reaches ALIGN again.
     Labels and SVG images travel with a published layer: its simple labels
     (a field, their size, colour, halo, placement and scale range) and its
     SVG marker or SVG fill reach ALIGN, which draws them as QGIS does. What
@@ -112,8 +142,8 @@ changelog=0.8.0 (2026-10-27)
     and Messages; one toolbar button. Processing algorithm align:publishlayer.
     English and French. QGIS 3.22 to 4.x, Qt5 and Qt6.
 
-tracker=https://github.com/bdlst/align-connector-for-qgis/issues
-repository=https://github.com/bdlst/align-connector-for-qgis
+tracker=https://github.com/ALIGN-GEO/align-connector-for-qgis/issues
+repository=https://github.com/ALIGN-GEO/align-connector-for-qgis
 homepage=https://aligngeo.com
 
 license=GPL-2.0-or-later

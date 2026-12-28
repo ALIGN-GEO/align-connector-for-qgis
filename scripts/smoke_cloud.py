@@ -16,6 +16,8 @@ Runs on a plain interpreter — no QGIS. What is under test:
   Map builder does not paint yet; the web map plan leaves it out with that
   reason and places an archive with its tile layers.
 
+Contract (CONTRAT.md): @QG-4
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -129,6 +131,9 @@ def test_a_cloud_native_vector_file_in_wgs84_leaves_as_it_is():
     check(vector_passthrough("C:/data/parcels.fgb", "ogr", "EPSG:31370") is None, "Lambert 72 is rewritten in WGS 84")
     check(vector_passthrough("C:/data/parcels.fgb", "ogr", "", valid=False) is None, "no system: the export refuses, not the passthrough")
     check(vector_passthrough("C:/data/parcels.fgb", "ogr", "EPSG:4326", selected_only=True) is None, "a selection is written, not the file")
+    check(vector_passthrough("C:/data/parcels.fgb", "ogr", "EPSG:4326", altered=True) is None, "a layer that shows something else than its file is written")
+    check(vector_passthrough("C:/data/parcels.fgb|subset=\"pop\" > 10", "ogr", "EPSG:4326") is None, "a filtered layer is written, or the features left out would leave")
+    check(vector_passthrough("C:/data/mixed.fgb|layername=mixed|geometrytype=Point", "ogr", "EPSG:4326") is None, "one geometry type of a mixed file is written, not the file")
     check(vector_passthrough("C:/data/parcels.fgb", "memory", "EPSG:4326") is None, "a memory layer has no file")
     check(vector_passthrough("C:/data/parcels.geojson", "ogr", "EPSG:4326") is None, "GeoJSON is rewritten as FlatGeobuf")
     check(vector_passthrough("dbname=x table=parcels", "postgres", "EPSG:4326") is None, "a table is written")

@@ -17,6 +17,8 @@ upload (TCK-2195):
   with the sentence Qt gave;
 * an object store's bare ``200`` with no body is a success.
 
+Contract (CONTRAT.md): @QG-11
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -31,12 +33,18 @@ sys.path.insert(0, str(REPO))
 def _install_qt_stubs():
     """Stand in for the Qt and QGIS names ``net`` imports at load time."""
     core = types.ModuleType("qgis.core")
-    for name in ("QgsBlockingNetworkRequest", "QgsNetworkAccessManager"):
-        setattr(core, name, type(name, (object,), {}))
+    core.QgsNetworkAccessManager = type("QgsNetworkAccessManager", (object,), {})
 
     qtcore = types.ModuleType("qgis.PyQt.QtCore")
-    for name in ("QByteArray", "QEventLoop", "QUrl"):
+    for name in ("QByteArray", "QEventLoop", "QObject", "QThread", "QUrl"):
         setattr(qtcore, name, type(name, (object,), {}))
+
+    qtcore.pyqtSignal = lambda *_types: None
+    qtcore.pyqtSlot = lambda *_types: (lambda method: method)
+    # `net` says its two fallback sentences through `tr`: English here.
+    qtcore.QCoreApplication = type(
+        "QCoreApplication", (object,), {"translate": staticmethod(lambda _context, text: text)}
+    )
 
     network = types.ModuleType("qgis.PyQt.QtNetwork")
     for name in ("QNetworkReply", "QNetworkRequest"):

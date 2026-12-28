@@ -23,7 +23,12 @@ def decode(provider, source):
     keys such as WMS layers). Never raises."""
     decoded = _registry(provider, source)
     if decoded:
-        return {key: _plain(value) for key, value in decoded.items()}
+        plain = {key: _plain(value) for key, value in decoded.items()}
+        # QGIS 4 writes the whole address encoded; an older QGIS that opens
+        # its project hands it back as written.
+        if re.match(r"https?%3a", str(plain.get("url")), re.IGNORECASE):
+            plain["url"] = _unescape(plain["url"])
+        return plain
     return parse(source or "")
 
 

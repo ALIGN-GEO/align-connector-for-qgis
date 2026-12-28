@@ -5,9 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # ubuntu-latest (26.04) no longer provides Python 3.9
     strategy:
       fail-fast: false
       matrix:
@@ -157,6 +160,11 @@ jobs:
       - name: Translations complete and compiled
         run: python scripts/translations.py check
 
+      # CONTRAT.md is the list of promises Benjamin validated. Each one has a
+      # test with its number, and no test claims a promise that is not there.
+      - name: The contract, promises and tests matched
+        run: python scripts/contract_check.py
+
   # The plugin on a real QGIS, twice: the 3.44 LTR (Qt5) the code is
   # developed against, and the 4.x line (Qt6) users have since 2026-03. The
   # smokes above prove the logic on stand-ins; these load the plugin for real
@@ -221,6 +229,32 @@ jobs:
       # marker's colour from a live symbol layer, a JPEG's system from its layer.
       - name: A publish reads live QGIS objects (SVG marker colour, a JPEG's system)
         run: python3 scripts/smoke_publish_style_qgis.py
+
+  # The promises of CONTRAT.md on a real QGIS: the oldest version we claim, the
+  # LTR and the Qt6 line. ALIGN and its store are local stand-ins.
+  contract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['release-3_22', 'ltr', '4.2']
+    container:
+      image: qgis/qgis:${{ matrix.image }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The formats and the styles promised
+        run: python3 scripts/contract_formats_qgis.py
+
+      - name: The publication, the transfer and the security promised
+        run: python3 scripts/contract_flow_qgis.py
+
+      # Several layers leave at once. Read or sent from the task threads, they
+      # froze QGIS or closed it (2026-12-28): thousands of requests together.
+      - name: Many tasks on the network together, and the token kept at home
+        run: python3 scripts/smoke_net_qgis.py
 
   metadata:
     runs-on: ubuntu-latest

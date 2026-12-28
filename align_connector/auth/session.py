@@ -19,6 +19,7 @@ Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
 import contextlib
+import threading
 import time
 from urllib.parse import urlencode
 
@@ -51,16 +52,29 @@ ENDED_BY_ALIGN = "ended"
 EXPIRED = "expired"
 
 
+def _give_back(granted):
+    """Return to ALIGN a grant nobody keeps, or a device never used stays
+    listed there."""
+    net.post_json(config.revoke_endpoint(), {"token": granted.get("refresh_token")})
+
+
 class _SignInWorker(QObject):
     """Waits for the redirect, then exchanges the code. Runs off the UI thread."""
 
-    finished = pyqtSignal(bool, str)  # success, message-or-account
+    #: This worker, what ALIGN granted (``None``: nothing), and why not. An
+    #: empty reason means there is nothing to say.
+    finished = pyqtSignal(object, object, str)
 
     def __init__(self, receiver, verifier, redirect_uri):
         super().__init__()
         self._receiver = receiver
         self._verifier = verifier
         self._redirect_uri = redirect_uri
+        self._abandoned = threading.Event()
+
+    def abandon(self):
+        self._abandoned.set()
+        self._receiver.cancel()
 
     def run(self):
         try:
@@ -68,18 +82,18 @@ class _SignInWorker(QObject):
         finally:
             self._receiver.close()
 
-        if result is not None and result.get("error") == "cancelled":
+        if self._abandoned.is_set() or (result is not None and result.get("error") == "cancelled"):
             # Abandoned for a fresh attempt (TCK-2348, CA-25): nothing to say.
-            self.finished.emit(False, "")
+            self.finished.emit(self, None, "")
             return
         if result is None:
-            self.finished.emit(False, tr("Timed out waiting for the browser. Nothing was granted."))
+            self.finished.emit(self, None, tr("Timed out waiting for the browser. Nothing was granted."))
             return
         if "error" in result:
             if result["error"] == "access_denied":
-                self.finished.emit(False, tr("Authorization was refused in the browser."))
+                self.finished.emit(self, None, tr("Authorization was refused in the browser."))
             else:
-                self.finished.emit(False, tr("Authorization failed ({}).").format(result["error"]))
+                self.finished.emit(self, None, tr("Authorization failed ({}).").format(result["error"]))
             return
 
         response = net.post_json(
@@ -93,22 +107,26 @@ class _SignInWorker(QObject):
             },
         )
         if not response.ok:
-            self.finished.emit(False, response.message(tr("Could not complete sign-in")))
+            self.finished.emit(self, None, response.message(tr("Could not complete sign-in")))
             return
 
-        body = response.body
-        try:
-            token_store.save_session(
-                refresh_token=body["refresh_token"],
-                access_token=body["access_token"],
-                access_expires_at=time.time() + float(body.get("expires_in", 3600)),
-                scopes=body.get("scope") if isinstance(body.get("scope"), str) else None,
-            )
-        except Exception as exc:  # noqa: BLE001 — surfaced to the user, never swallowed
-            self.finished.emit(False, str(exc))
+        if self._abandoned.is_set():
+            _give_back(response.body)
             return
+        self.finished.emit(self, response.body, "")
 
-        self.finished.emit(True, "")
+
+class _Refresh(object):
+    """One refresh in flight, and what it gave."""
+
+    def __init__(self):
+        self.owner = threading.get_ident()
+        self.done = threading.Event()
+        self.token = None
+
+
+#: The abandoned attempts whose thread has not ended yet: kept, never waited for.
+_leaving = set()
 
 
 class AlignSession(QObject):
@@ -128,13 +146,14 @@ class AlignSession(QObject):
         self._thread = None
         self._worker = None
         self._receiver = None
-        self._finished_slot = None
         #: The consent address of the sign-in waiting in the browser, for
         #: "Copy link" (another browser can finish it); ``None`` otherwise.
         self.pending_url = None
         #: Why the last session ended: ENDED_BY_USER, ENDED_BY_ALIGN or EXPIRED.
         self.end_reason = None
         self._verified_at = 0.0
+        self._refresh = None
+        self._refresh_lock = threading.Lock()
         #: What the service layers' signer reads (TCK-2348): written here, on
         #: the interface thread, every time the session's token changes.
         self.snapshot = TokenSnapshot()
@@ -203,9 +222,7 @@ class AlignSession(QObject):
         self._thread.started.connect(self._worker.run)
         # Bound to this attempt: a result an abandoned attempt still delivers
         # is recognised and dropped, never mistaken for the new one's.
-        worker = self._worker
-        self._finished_slot = lambda success, message: self._on_finished(worker, success, message)
-        self._worker.finished.connect(self._finished_slot)
+        self._worker.finished.connect(self._on_finished)
         self._thread.start()
 
         self.waiting_for_browser.emit()
@@ -220,17 +237,24 @@ class AlignSession(QObject):
 
     def _abandon(self):
         """Close the waiting attempt's port and forget it: its redirect, if it
-        ever comes, finds nobody, and its code is never exchanged."""
-        with contextlib.suppress(TypeError, RuntimeError):
-            self._worker.finished.disconnect(self._finished_slot)
-        self._receiver.cancel()
+        ever comes, finds nobody. A grant already on its way is given back, if
+        ALIGN can be reached; otherwise it stays listed there until revoked.
+
+        Its thread is not waited for. It may be exchanging the code, and its
+        request is made on this very thread: waiting froze QGIS for good."""
+        attempt = (self._thread, self._worker)
+        _leaving.add(attempt)
+        self._thread.finished.connect(lambda: _leaving.discard(attempt))
+        self._worker.abandon()
         self._thread.quit()
-        self._thread.wait()
         self._thread = self._worker = self._receiver = None
         self.pending_url = None
 
-    def _on_finished(self, worker, success, message):
+    def _on_finished(self, worker, granted, message):
         if worker is not self._worker:
+            # Given up just as ALIGN answered: the worker had already sent this.
+            if granted is not None:
+                _give_back(granted)
             return
         self._thread.quit()
         self._thread.wait()
@@ -239,7 +263,18 @@ class AlignSession(QObject):
         self._receiver = None
         self.pending_url = None
         self.pending_changed.emit()
-        if success:
+        if granted is not None:
+            try:
+                token_store.save_session(
+                    refresh_token=granted["refresh_token"],
+                    access_token=granted["access_token"],
+                    access_expires_at=time.time() + float(granted.get("expires_in", 3600)),
+                    scopes=granted.get("scope") if isinstance(granted.get("scope"), str) else None,
+                )
+            except Exception as exc:  # noqa: BLE001 — surfaced to the user, never swallowed
+                self.failed.emit(str(exc))
+                _give_back(granted)
+                return
             self.end_reason = None
             self._verified_at = time.time()
             self.prime_signer()
@@ -296,10 +331,43 @@ class AlignSession(QObject):
                 self.snapshot.set(existing, expires_at)
                 return existing
 
-        response = net.post_json(
-            config.token_endpoint(),
-            {"grant_type": "refresh_token", "refresh_token": token_store.refresh_token()},
-        )
+        return self._refreshed()
+
+    def _refreshed(self):
+        """A new token from ALIGN, asked once whoever wants it.
+
+        The refresh token serves once: presented twice, ALIGN takes it for a
+        stolen one and ends the session. So whoever comes during a refresh
+        takes its result. Only one cannot wait: the interface thread called
+        again from inside its own refresh (a timer, a layer's refusal). It
+        goes without; the refresh under way will serve the next call.
+        """
+        with self._refresh_lock:
+            current = self._refresh
+            mine = current is None
+            if mine:
+                current = self._refresh = _Refresh()
+        if not mine:
+            if current.owner == threading.get_ident():
+                return None
+            net.wait_for(current.done)
+            return current.token
+        try:
+            current.token = self._ask_refresh()
+        finally:
+            with self._refresh_lock:
+                self._refresh = None
+            current.done.set()
+        return current.token
+
+    def _ask_refresh(self):
+        presented = token_store.refresh_token()
+        response = net.post_json(config.token_endpoint(), {"grant_type": "refresh_token", "refresh_token": presented})
+        if token_store.refresh_token() != presented:
+            # Signed out, or in again, while ALIGN answered: that stands.
+            if response.ok and (response.body or {}).get("refresh_token"):
+                _give_back(response.body)
+            return None
         if not response.ok:
             if response.status == 400:
                 # A refused refresh means the session is over: revoked in
@@ -398,8 +466,8 @@ class AlignSession(QObject):
         if not confirmed:
             self.failed.emit(
                 tr(
-                    "Signed out on this computer, but ALIGN did not confirm it: {} "
+                    "Signed out on this computer, but ALIGN did not confirm it ({}). "
                     "Revoke the device from Settings → Integrations to be sure."
-                ).format(reason or tr("no answer from the server."))
+                ).format((reason or tr("no answer from the server")).rstrip("."))
             )
         return confirmed, reason

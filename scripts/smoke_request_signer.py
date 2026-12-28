@@ -13,6 +13,8 @@ request that carries its own credentials keeps them; an expired token signs
 nothing; nothing escapes the preprocessor. ``scripts/smoke_signer_qgis.py``
 proves the same on real requests, inside QGIS.
 
+Contract (CONTRAT.md): @QG-16
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

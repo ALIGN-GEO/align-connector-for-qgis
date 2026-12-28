@@ -18,6 +18,8 @@ QGIS method names; what is under test are the decisions behind the panel
 * what a finished publication is told, success, warning or cancellation, and
   which item the "Open in ALIGN" link points to.
 
+Contract (CONTRAT.md): @QG-6
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

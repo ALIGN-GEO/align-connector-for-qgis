@@ -17,6 +17,8 @@ The scenarios are the ones that cost users their evening:
 * a cancellation, honoured between chunks;
 * a store that already holds everything (a retry after a lost final answer).
 
+Contract (CONTRAT.md): @QG-11
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -27,6 +29,11 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "scripts"))
+
+import qgis_stubs  # noqa: E402
+
+qgis_stubs.install()
 
 from align_connector.publish.uploader import (  # noqa: E402
     ChunkResult,

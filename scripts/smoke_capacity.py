@@ -18,6 +18,8 @@ answer (TCK-2179) and the two sentences built from it:
 * a 403 coded RATE_LIMITED (ALIGN's ban, defect 71) is a pace refusal too,
   never a refusal of the user's role.
 
+Contract (CONTRAT.md): @QG-13 @QG-14
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

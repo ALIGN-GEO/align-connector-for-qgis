@@ -8,6 +8,8 @@ that the ``.qm`` written by ``scripts/translations.py`` is a file Qt reads,
 sentence for sentence, and that the plugin's ``install`` follows QGIS's
 language and stays silent for a language without a file.
 
+Contract (CONTRAT.md): @QG-21
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

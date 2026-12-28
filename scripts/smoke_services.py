@@ -18,6 +18,8 @@ Runs on a plain interpreter — no QGIS, no network. What is under test:
 * the verdict, the briefing and the outcome for such a layer, and the
   request that travels.
 
+Contract (CONTRAT.md): @QG-5
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -59,6 +61,12 @@ def test_both_source_dialects_read_the_same_way():
     datasource = uri.parse(" url='https://wfs.example/ows?map=x' typename='ns:parcels' version='2.0.0' srsname='EPSG:4326' restrictToRequestBBOX='1' ")
     check(datasource == {"url": "https://wfs.example/ows?map=x", "typename": "ns:parcels", "version": "2.0.0", "srsname": "EPSG:4326", "restrictToRequestBBOX": "1"}, datasource)
     check(uri.parse("") == {}, "nothing reads as nothing")
+    # A project saved by QGIS 4 and opened by an older one, which leaves the address encoded.
+    registry, uri._registry = uri._registry, lambda _provider, _source: {"type": "xyz", "url": "https%3A%2F%2Ftile.example%2F%7Bz%7D%2F%7Bx%7D%2F%7By%7D.png"}
+    try:
+        check(uri.decode("wms", "")["url"] == "https://tile.example/{z}/{x}/{y}.png", "an encoded address is read")
+    finally:
+        uri._registry = registry
 
 
 # -- per provider ----------------------------------------------------------------
@@ -70,6 +78,17 @@ def test_tile_services_become_tile_references():
 
     wmts = plan("wms", "format=image/jpeg&layers=ortho&styles=default&tileMatrixSet=GoogleMapsCompatible&url=https://wmts.example/service?SERVICE=WMTS%26REQUEST=GetCapabilities")
     check(wmts.body == {"kind": "wmts", "url": "https://wmts.example/service?SERVICE=WMTS&REQUEST=GetCapabilities", "layer": "ortho", "tileMatrixSet": "GoogleMapsCompatible", "imageFormat": "image/jpeg", "style": "default"}, wmts.body)
+
+    ign = "https://data.geopf.fr/wmts?SERVICE=WMTS%26VERSION=1.0.0%26REQUEST=GetCapabilities"
+    plan_ign = plan("wms", "format=image/png&layers=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&styles=normal&tileMatrixSet=PM_0_19&url=" + ign)
+    check(plan_ign.body == {
+        "kind": "wmts", "layer": "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "imageFormat": "image/png", "minzoom": 0, "maxzoom": 19,
+        "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
+               "&STYLE=normal&TILEMATRIXSET=PM_0_19&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image%2Fpng",
+    }, plan_ign.body or plan_ign.reason)
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=2154_5cm_6_22&url=" + ign).publishable, "the IGN's Lambert-93 sets stay refused")
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=PM&url=https://other.example/wmts").publishable, "PM means nothing elsewhere")
+    check(not plan("wms", "format=image/png&layers=a&styles=&tileMatrixSet=PM&url=https://data.geopf.fr/private/wmts?apikey=x").publishable, "a key is never dropped in silence")
 
     lambert = plan("wms", "format=image/png&layers=grb_bsk&styles=&tileMatrixSet=BPL72VL&url=https://geo.api.vlaanderen.be/GRB/wmts")
     check(not lambert.publishable and "Web Mercator" in lambert.reason and "BPL72VL" in lambert.reason, lambert.reason)

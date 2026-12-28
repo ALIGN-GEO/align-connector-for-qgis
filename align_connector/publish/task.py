@@ -22,7 +22,8 @@ from .. import api
 from ..i18n import tr
 from ..qtcompat import qt_enum
 from ..metadata import plugin_version
-from .exporter import ExportFailed, export_for_publish
+from .guard import guarded
+from .exporter import ExportFailed, prepare_for_publish
 from .pacing import paced
 from .uploader import ResumableUploader, UploadCancelled, UploadFailed
 
@@ -59,7 +60,7 @@ def with_capacity(message, status, capacity_line):
     is passed through untouched.
     """
     if status in _CAPACITY_REFUSALS and capacity_line:
-        return "{} The organization currently has: {}.".format(message, capacity_line)
+        return "{} {}".format(message, tr("The organization currently has: {}.").format(capacity_line))
     return message
 
 
@@ -87,6 +88,7 @@ class PublishLayerTask(QgsTask):
         replace=None,
         as_service=False,
         joins_service=None,
+        keep_converted=False,
     ):
         """
         :param replace: the :class:`memory.Link` of the item this layer was
@@ -99,10 +101,12 @@ class PublishLayerTask(QgsTask):
             not apply.
         :param joins_service: the name of the one service the layer is a layer
             of, or ``None`` when it is its own service
+        :param keep_converted: the lot makes a web map: an item ALIGN converted
+            for display, which cannot be replaced in place yet, stays as it is
+            and goes on the map, instead of leaving a hole in it
         """
         super().__init__(task_title(asset_name, replacing=replace is not None), qt_enum(QgsTask, "Flag", "CanCancel"))
         self.session = session
-        self.layer = layer
         self.org_id = org_id
         self.org_name = org_name
         self.asset_name = asset_name
@@ -159,14 +163,29 @@ class PublishLayerTask(QgsTask):
         if self.as_service:
             self.replace = None
         self.joins_service = joins_service if self.as_service else None
+        self.keep_converted = bool(keep_converted)
+        #: Set on completion: nothing was sent, the item on ALIGN was kept.
+        self.kept_existing = False
 
         self._workdir = None
 
+        #: The layer is read here, on the interface thread, once: the task
+        #: thread only writes. A refusal is told as any other, by the task.
+        self._write_file = self._refusal = None
+        try:
+            self._write_file = prepare_for_publish(layer, selected_only=selected_only, as_service=self.as_service)
+        except ExportFailed as exc:
+            self._refusal = exc
+
     # -- worker thread ------------------------------------------------------
 
+    @guarded
     def run(self):
         try:
-            export = export_for_publish(self.layer, selected_only=self.selected_only, as_service=self.as_service)
+            if self._refusal is not None:
+                raise self._refusal
+            export = self._write_file()
+            self._write_file = None  # what was read of the layer is not kept
             self.flattened_fields = export.flattened
             self.source_crs = export.source_crs
             # Only a directory WE created is ever removed. A raster published
@@ -180,6 +199,9 @@ class PublishLayerTask(QgsTask):
             # remaining space against — before a single byte is signed for.
             # A publish that will not fit is refused here, not after an hour.
             replace_session = self._open_replacement(export, size_bytes) if self.replace is not None else None
+            if self.kept_existing:
+                self.setProgress(100)
+                return True
             if replace_session is not None:
                 catalogued = self._replace(export, replace_session)
             else:
@@ -267,6 +289,13 @@ class PublishLayerTask(QgsTask):
         except api.ApiError as exc:
             if exc.status == 404 and exc.code == "DATASTORE_ASSET_NOT_FOUND":
                 self.replaced_missing = True
+                return None
+            # Without the copy a map shows (a layer published before 0.8), the
+            # original would be placed and not drawn: ALIGN's reason stands.
+            if self.keep_converted and self.replace.servable_asset_id and exc.code == "DATASTORE_REPLACE_NEEDS_DERIVATION":
+                self.kept_existing = True
+                self.asset_id = self.replace.asset_id
+                self.servable_asset_id = self.replace.servable_asset_id
                 return None
             raise
 
