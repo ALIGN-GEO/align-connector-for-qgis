@@ -60,7 +60,7 @@ Chaque promesse porte un numéro, et le test qui la prouve porte le même (`@QG-
 - **Le vrai ALIGN.** Les tests parlent à une imitation d'ALIGN. Le parcours complet a été essayé sur un ALIGN de développement, jamais sur aligngeo.com avec la 0.8.0.
 - **Chaque version de QGIS.** Les tests du contrat ont été lancés sur QGIS 3.22, 3.44 et 4.2. Les versions entre les deux ne l'ont pas été.
 - **La traduction, à l'écran.** Le test lit le code et compare les listes de textes. Une phrase très courte pourrait lui échapper.
-- **L'écran sous Windows, et macOS.** Les tests du contrat passent aussi sous Windows, avec QGIS 3.44, mais sans fenêtre. Les essais à l'écran ont été faits sous Linux. macOS n'a pas été essayé.
+- **Un poste de travail Windows, et macOS.** Sous Windows, avec QGIS 3.44, un test ouvre QGIS avec sa fenêtre, installe l'extension, se connecte par le navigateur, publie, ferme et rouvre QGIS. Il tourne sur une machine neuve de GitHub, pas sur un poste protégé par une entreprise. macOS n'a pas été essayé.
 - **L'apparence de la carte.** Les images de QGIS et de la carte web ont été comparées à l'œil.
 - **PostGIS et GeoParquet.** Essayés manuellement, avec succès.
 - **Une longue coupure.** Après environ 15 secondes sans réseau, l'envoi s'arrête et le plugin le dit. Publier à nouveau repart du début.
