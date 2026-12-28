@@ -2,7 +2,7 @@
 
 Ce que le plugin garantit, une promesse par ligne. Benjamin relit et corrige cette page, pas le code.
 
-**État au 28 décembre 2026 : première version, pas encore validée par Benjamin.** Elle vaut pour la version 0.8.0.
+**Validé par Benjamin le 28 décembre 2026**, pour la version 0.8.0.
 
 Chaque promesse porte un numéro, et le test qui la prouve porte le même (`@QG-n`, dossier `scripts/`). Les 24 promesses ont un test automatique, et tous ces tests passent. La colonne « Aussi essayé » dit ce qui a été publié depuis un vrai QGIS vers un vrai ALIGN de développement, le 27 décembre 2026.
 
@@ -80,4 +80,4 @@ Le plugin ne promet rien sur ces sources : DXF, OSM PBF, GeoRSS, HDF, Zarr, OGC 
 3. On écrit son test, puis le code.
 4. Si le test échoue, on corrige le code, jamais la promesse ni le test.
 
-Si la promesse elle-même est fausse, on s'arrête et on demande à Benjamin. Un numéro abandonné n'est pas réutilisé. `python scripts/contract_check.py` échoue si une promesse n'a pas de test, ou un test pas de promesse. Ce script et les deux `contract_*_qgis.py` ne tournent pas encore dans la CI : ils y entreront une fois le contrat validé.
+Si la promesse elle-même est fausse, on s'arrête et on demande à Benjamin. Un numéro abandonné n'est pas réutilisé. `python scripts/contract_check.py` échoue si une promesse n'a pas de test, ou un test pas de promesse. La CI lance ces tests à chaque changement, sur QGIS 3.22, 3.44 et 4.2.

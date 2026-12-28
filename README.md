@@ -120,12 +120,14 @@ Adding a language is a translation file, no code: `python scripts/translations.p
 
 ## Installation
 
-The plugin is in **beta**, distributed from ALIGN's own plugin repository until it reaches the official QGIS one.
+The plugin is in **beta** and marked *experimental*. It is listed in the [official QGIS plugin repository](https://plugins.qgis.org/plugins/align_connector/).
 
-**From the ALIGN repository** (updates arrive in QGIS like any other plugin):
+**From the official QGIS repository**:
 
-1. In QGIS, *Plugins → Manage and Install Plugins → Settings*, tick **Show also experimental plugins**, then under *Plugin repositories* click **Add**: name `ALIGN`, URL `https://aligngeo.com/qgis/plugins.xml`.
+1. In QGIS, *Plugins → Manage and Install Plugins → Settings*, tick **Show also experimental plugins**.
 2. Back in *All*, search **ALIGN Connector** and click **Install Plugin**.
+
+**From the ALIGN repository**, when it serves a newer version: in the same *Settings*, under *Plugin repositories*, click **Add**: name `ALIGN`, URL `https://aligngeo.com/qgis/plugins.xml`.
 
 **From a ZIP**: download `align_connector.<version>.zip` from the same address (or from this repository's Releases), then *Plugins → Manage and Install Plugins → Install from ZIP*.
 
