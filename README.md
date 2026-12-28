@@ -156,7 +156,7 @@ scripts/contract_check.py` fails when a promise has no test, or a test no promis
 
 ## Security
 
-- Tokens are stored in QGIS' own encrypted authentication database (`QgsAuthManager`). Only an authentication configuration id is kept in the plugin's settings — never a token, and never in your `.qgs` project file.
+- Tokens are stored in QGIS' own encrypted authentication database (`QgsAuthManager`). Never in the plugin's settings, in your project file, or in QGIS' network cache.
 - The plugin holds a token scoped to publishing and to the feature services (`datastore:publish`, `features:read`, `features:write`). It cannot read or download the rest of your organization's Datastore, and a feature service only answers it within your role.
 - A feature-service layer opened in QGIS is signed by the plugin, with the session you opened at “Sign in”: one approval, no second one. The plugin adds its token only to requests sent to the exact address of your ALIGN API (same scheme, host and port) and to a feature service's OGC API path; never to another server, another route of the API, or a redirect to another host. The project file holds the service's address and nothing else: no token, no authentication configuration.
 - A service layer therefore reads while the plugin is signed in. Reopened without a session, the project says “Sign in to ALIGN to read this layer” and reads it again once you are signed in. Another OGC client can still read a service with its own key or its own OAuth sign-in.

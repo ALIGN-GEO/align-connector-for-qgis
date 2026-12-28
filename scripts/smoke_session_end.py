@@ -272,12 +272,16 @@ def test_a_sign_out_during_a_refresh_stands():
     session, store, _calls, ended = _session(net.HttpResult(200, {}))
     store.expires = 0
 
-    def signed_out_meanwhile(_url, _payload, bearer=None):
+    asked = []
+
+    def signed_out_meanwhile(_url, payload, bearer=None):
+        asked.append(payload)
         store.refresh = None
         return net.HttpResult(200, {"access_token": "at-2", "expires_in": 3600, "refresh_token": "rt-2"})
 
     session_module.net.post_json = signed_out_meanwhile
     check(session.access_token() is None and store.refresh is None, "nothing is written back")
+    check(asked[1:] == [{"token": "rt-2"}], "the renewal nobody keeps is given back: {}".format(asked[1:]))
 
 
 def test_the_password_dialog_is_shown_once_and_only_when_needed():

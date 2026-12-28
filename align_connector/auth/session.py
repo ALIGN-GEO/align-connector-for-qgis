@@ -237,7 +237,8 @@ class AlignSession(QObject):
 
     def _abandon(self):
         """Close the waiting attempt's port and forget it: its redirect, if it
-        ever comes, finds nobody. A grant already on its way is given back.
+        ever comes, finds nobody. A grant already on its way is given back, if
+        ALIGN can be reached; otherwise it stays listed there until revoked.
 
         Its thread is not waited for. It may be exchanging the code, and its
         request is made on this very thread: waiting froze QGIS for good."""
@@ -364,6 +365,8 @@ class AlignSession(QObject):
         response = net.post_json(config.token_endpoint(), {"grant_type": "refresh_token", "refresh_token": presented})
         if token_store.refresh_token() != presented:
             # Signed out, or in again, while ALIGN answered: that stands.
+            if response.ok and (response.body or {}).get("refresh_token"):
+                _give_back(response.body)
             return None
         if not response.ok:
             if response.status == 400:
