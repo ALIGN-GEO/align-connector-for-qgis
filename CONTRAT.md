@@ -58,6 +58,8 @@ Chaque promesse porte un numéro, et le test qui la prouve porte le même (`@QG-
 ## Ce qu'aucun test automatique ne vérifie
 
 - **Le vrai ALIGN.** Les tests parlent à une imitation d'ALIGN. Le parcours complet a été essayé sur un ALIGN de développement, jamais sur aligngeo.com avec la 0.8.0.
+- **Chaque version de QGIS.** Les tests du contrat ont été lancés sur QGIS 3.22, 3.44 et 4.2. Les versions entre les deux ne l'ont pas été.
+- **La traduction, à l'écran.** Le test lit le code et compare les listes de textes. Une phrase très courte pourrait lui échapper.
 - **Windows et macOS.** Tous les essais de la 0.8.0 ont été faits sous Linux.
 - **L'apparence de la carte.** Les images de QGIS et de la carte web ont été comparées à l'œil.
 - **PostGIS et GeoParquet.** Essayés manuellement, avec succès.
@@ -78,4 +80,4 @@ Le plugin ne promet rien sur ces sources : DXF, OSM PBF, GeoRSS, HDF, Zarr, OGC 
 3. On écrit son test, puis le code.
 4. Si le test échoue, on corrige le code, jamais la promesse ni le test.
 
-Si la promesse elle-même est fausse, on s'arrête et on demande à Benjamin. Un numéro abandonné n'est pas réutilisé. `python scripts/contract_check.py` échoue si une promesse n'a pas de test, ou un test pas de promesse.
+Si la promesse elle-même est fausse, on s'arrête et on demande à Benjamin. Un numéro abandonné n'est pas réutilisé. `python scripts/contract_check.py` échoue si une promesse n'a pas de test, ou un test pas de promesse. Ce script et les deux `contract_*_qgis.py` ne tournent pas encore dans la CI : ils y entreront une fois le contrat validé.
