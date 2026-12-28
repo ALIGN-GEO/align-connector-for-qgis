@@ -1,0 +1,30 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # First pass: the official installer is downloaded and looked at, never run.
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      QGIS_MSI: QGIS-OSGeo4W-3.44.16-1
+    steps:
+      - name: The installer's published hash, its own hash, its signature and its date
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = "https://download.qgis.org/downloads/$env:QGIS_MSI"
+          curl.exe -fsSL --retry 3 -o qgis.sha256 "$base.sha256sum"
+          Get-Content qgis.sha256
+          curl.exe -fsSL --retry 3 -D headers.txt -o qgis.msi "$base.msi"
+          Select-String -Path headers.txt -Pattern '^(last-modified|content-length|location):'
+          (Get-FileHash qgis.msi -Algorithm SHA256).Hash.ToLower()
+          Get-AuthenticodeSignature qgis.msi | Format-List Status, StatusMessage
+          (Get-AuthenticodeSignature qgis.msi).SignerCertificate | Format-List Subject, Issuer, NotBefore, NotAfter
