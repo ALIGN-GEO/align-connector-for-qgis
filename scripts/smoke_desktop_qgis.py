@@ -3,7 +3,7 @@
 """The user's first half hour, in a QGIS with its window open.
 
     python scripts/smoke_desktop_qgis.py     (with QGIS' Python)
-    ALIGN_SHOTS=folder ...                   also keeps pictures of the screen
+    ALIGN_SHOTS=folder ...                   also keeps pictures of the window
 
 The other scripts load the plugin in a bare Qt application. This one starts
 the QGIS program itself, twice, on a new profile, and clicks the plugin's own
@@ -12,7 +12,8 @@ project, publish it with its web map, open the map, publish again, close QGIS,
 open it again still signed in, sign out.
 
 ALIGN is a local stand-in, and its consent page approves by itself. An account
-on the real ALIGN is what this cannot prove.
+on the real ALIGN is what this cannot prove. CI runs it on Windows. On Linux it
+needs a display: ``xvfb-run python3 scripts/smoke_desktop_qgis.py``.
 
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
@@ -101,7 +102,7 @@ class User:
     def picture(self, name):
         folder = self.order.get("shots")
         if folder:
-            screen = self.app.primaryScreen().grabWindow(0)
+            screen = (self.app.activeModalWidget() or self.iface.mainWindow()).grab()
             screen.scaledToWidth(1100).save(os.path.join(folder, "{}-{}.jpg".format(self.order["part"], name)), "JPG", 50)
 
     def step(self, name, **facts):
