@@ -1,0 +1,81 @@
+# Contrat du plugin QGIS (ALIGN Connector)
+
+Ce que le plugin garantit, une promesse par ligne. Benjamin relit et corrige cette page, pas le code.
+
+**État au 28 décembre 2026 : première version, pas encore validée par Benjamin.** Elle vaut pour la version 0.8.0.
+
+Chaque promesse porte un numéro, et le test qui la prouve porte le même (`@QG-n`, dossier `scripts/`). Les 24 promesses ont un test automatique, et tous ces tests passent. La colonne « Aussi essayé » dit ce qui a été publié depuis un vrai QGIS vers un vrai ALIGN de développement, le 27 décembre 2026.
+
+## Publier
+
+| N° | Promesse | Aussi essayé |
+|---|---|---|
+| QG-1 | Un projet publié avec « Créer aussi une carte web » donne une carte avec ses couches, dans le même ordre, affichées ou masquées comme dans QGIS, et ouverte au même endroit. | oui |
+| QG-2 | Une couche vecteur arrive avec toutes ses entités, leurs attributs et leur position exacte. Formats : GeoPackage, Shapefile, GeoJSON, FlatGeobuf, GML, KML, KMZ, GPX, MapInfo TAB, File Geodatabase, SpatiaLite, CSV avec X et Y, couche temporaire, couche virtuelle. | oui |
+| QG-3 | Un raster arrive avec ses valeurs, ses bandes et sa position exacte. Formats : GeoTIFF, JPEG et PNG avec fichier de calage, JPEG 2000, grille ASCII, IMG, VRT, NetCDF, GeoPackage. | oui |
+| QG-4 | Un fichier déjà prêt pour le web part tel quel, sans être réécrit : GeoTIFF, FlatGeobuf en WGS 84, MBTiles vecteur. | oui |
+| QG-5 | D'un service web (WMS, WMTS, WFS, XYZ), le plugin n'envoie que l'adresse, jamais les données. Il refuse une adresse qui contient une clé. | oui, sauf XYZ vu sur la carte |
+| QG-6 | Une couche que le plugin ne peut pas publier reste dans la liste, avec la raison. Elle n'est jamais oubliée en silence. | oui |
+| QG-7 | Publier ne modifie jamais vos fichiers ni les données de vos couches. | non |
+| QG-8 | Le plugin envoie ce que la couche contient dans QGIS : le filtre, la sélection demandée et les modifications pas encore enregistrées sont respectés. | le filtre |
+
+## Le style
+
+| N° | Promesse | Aussi essayé |
+|---|---|---|
+| QG-9 | La carte web garde les couleurs, les épaisseurs, les contours, l'opacité, les classes de couleurs, les étiquettes simples et les symboles SVG. | oui, comparé à l'œil |
+| QG-10 | Ce que la carte web ne sait pas garder (hachures, tirets, règles complexes, police) est annoncé avant l'envoi. | oui |
+
+## L'envoi
+
+| N° | Promesse | Aussi essayé |
+|---|---|---|
+| QG-11 | Après une coupure de quelques secondes, l'envoi reprend où il s'était arrêté. « Annuler » arrête l'envoi. | non |
+| QG-12 | Publier à nouveau une couche vecteur remplace la même donnée sur ALIGN, donc les cartes qui l'utilisent suivent. Le plugin nomme les champs ajoutés ou supprimés. | oui |
+| QG-13 | S'il n'y a plus assez de place ou de crédits, ou si votre rôle ne le permet pas, aucune donnée n'est envoyée. | non |
+| QG-14 | Un refus dit toujours pourquoi, dans la langue de QGIS (français ou anglais). Seul un refus inhabituel d'ALIGN est montré tel qu'ALIGN l'écrit, en anglais. | en partie |
+
+## La sécurité
+
+| N° | Promesse | Aussi essayé |
+|---|---|---|
+| QG-15 | La connexion à ALIGN est gardée chiffrée par QGIS. Elle n'est jamais écrite dans le projet ni dans les réglages : on peut partager son projet. | non |
+| QG-16 | La clé de connexion n'est envoyée qu'à ALIGN, jamais à un autre serveur. | non |
+| QG-17 | Se déconnecter ferme aussi la session chez ALIGN. Si ALIGN ne le confirme pas, le plugin le dit. | non |
+| QG-18 | Le plugin n'envoie aucune statistique. Il ne contacte qu'ALIGN et l'espace de stockage qu'ALIGN lui indique. | non |
+| QG-19 | Le diagnostic à coller dans un rapport de bug ne contient ni clé de connexion ni adresse e-mail. | non |
+
+## Dans QGIS
+
+| N° | Promesse | Aussi essayé |
+|---|---|---|
+| QG-20 | Le plugin fonctionne de QGIS 3.22 à QGIS 4.2. | 3.44 et 4.2 |
+| QG-21 | Tous les textes du plugin existent en français et en anglais. | non |
+| QG-22 | L'outil de la boîte de traitements publie une couche comme le panneau, sans ouvrir de navigateur. | non |
+| QG-23 | Il n'y a rien d'autre à installer que le plugin. | oui |
+| QG-24 | Désactiver le plugin retire tous ses boutons et ses menus de QGIS. | non |
+
+## Ce qu'aucun test automatique ne vérifie
+
+- **Le vrai ALIGN.** Les tests parlent à une imitation d'ALIGN. Le parcours complet a été essayé sur un ALIGN de développement, jamais sur aligngeo.com avec la 0.8.0.
+- **Windows et macOS.** Tous les essais de la 0.8.0 ont été faits sous Linux.
+- **L'apparence de la carte.** Les images de QGIS et de la carte web ont été comparées à l'œil.
+- **PostGIS et GeoParquet.** Essayés manuellement, avec succès.
+- **Une longue coupure.** Après environ 15 secondes sans réseau, l'envoi s'arrête et le plugin le dit. Publier à nouveau repart du début.
+
+## Prévu dans le code, jamais essayé
+
+Le plugin ne promet rien sur ces sources : DXF, OSM PBF, GeoRSS, HDF, Zarr, OGC API Features, ArcGIS, tuiles vectorielles, COG et PMTiles à distance, nuages de points et 3D Tiles par adresse.
+
+## Pas encore au contrat
+
+**Les services d'entités modifiables** (éditer une couche d'ALIGN depuis QGIS). Le code et ses tests existent, mais ALIGN ne propose pas encore cette fonction. Leurs promesses seront écrites et validées avant sa mise en service.
+
+## Changer le contrat
+
+1. On écrit la promesse, en une phrase.
+2. Benjamin la valide.
+3. On écrit son test, puis le code.
+4. Si le test échoue, on corrige le code, jamais la promesse ni le test.
+
+Si la promesse elle-même est fausse, on s'arrête et on demande à Benjamin. Un numéro abandonné n'est pas réutilisé. `python scripts/contract_check.py` échoue si une promesse n'a pas de test, ou un test pas de promesse.

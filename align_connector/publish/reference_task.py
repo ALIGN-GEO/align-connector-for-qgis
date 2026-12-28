@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-2.0-or-later
 from qgis.core import QgsTask
 
 from .. import api
+from ..i18n import tr
 from ..metadata import plugin_version
 
 
@@ -18,7 +19,7 @@ class RegisterReferenceTask(QgsTask):
     """Register one service layer as a live reference."""
 
     def __init__(self, session, layer_id, org_id, org_name, asset_name, body, description=None, visibility=None):
-        super().__init__("Registering “{}” on ALIGN".format(asset_name))
+        super().__init__(tr("Registering “{}” on ALIGN").format(asset_name))
         self.session = session
         self.layer_id = layer_id
         self.org_id = org_id

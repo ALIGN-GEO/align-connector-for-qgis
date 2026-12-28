@@ -25,13 +25,14 @@ from .exporter import publishable_kind
 #: QGIS decodes their source with.
 _SERVICE_CLASSES = ("QgsPointCloudLayer", "QgsTiledSceneLayer")
 
-#: Layer classes the plugin does not publish, with what to call them.
+#: Layer classes the plugin does not publish, with what to call them
+#: in the user's language.
 _UNSUPPORTED_CLASSES = {
-    "QgsMeshLayer": "mesh",
-    "QgsAnnotationLayer": "annotation",
-    "QgsTiledSceneLayer": "tiled scene (3D tiles)",
-    "QgsPluginLayer": "plugin",
-    "QgsGroupLayer": "group",
+    "QgsMeshLayer": lambda: tr("mesh"),
+    "QgsAnnotationLayer": lambda: tr("annotation"),
+    "QgsTiledSceneLayer": lambda: tr("tiled scene (3D tiles)"),
+    "QgsPluginLayer": lambda: tr("plugin"),
+    "QgsGroupLayer": lambda: tr("group"),
 }
 
 #: Raster providers that are a connection the Map builder cannot read live.
@@ -113,7 +114,7 @@ def geojson_geometry_type(layer):
 def _why_not_a_dataset(layer):
     label = _UNSUPPORTED_CLASSES.get(type(layer).__name__)
     if label:
-        return tr("A {} layer: ALIGN's Map builder does not take it from QGIS.").format(label)
+        return tr("A {} layer: ALIGN's Map builder does not take it from QGIS.").format(label())
     if _call(layer, "isValid", True) is False:
         return tr("QGIS cannot read this layer: its source is invalid.")
     return tr("Not a vector or raster layer.")

@@ -16,6 +16,8 @@ ALIGN-GEO/align-connector-for-qgis#1):
   files carry none), must be written as a GeoTIFF in that system, not without
   one (ALIGN then placed it in the Netherlands).
 
+Contract (CONTRAT.md): @QG-9
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -150,6 +152,12 @@ def test_real_symbols_read_the_same_on_qt5_and_qt6(workdir):
         result = symbology.convert(layer)
         return result.style, " ".join(result.report)
 
+    def filled(symbol_layer):
+        # QGIS 3.22 crashes on a symbol built from a list of temporary layers.
+        symbol = QgsFillSymbol()
+        symbol.changeSymbolLayer(0, symbol_layer)
+        return symbol
+
     fill, line = QgsFillSymbol.createSimple, QgsLineSymbol.createSimple
     style, said = style_of("Polygon", fill({"color": "#2a9d8f", "style": "no", "outline_color": "#d62828", "outline_width": "1"}))
     check(style["paint"]["fill-opacity"] == 0.0 and style["outline"]["color"] == "#d62828", ("outline only", style))
@@ -157,9 +165,9 @@ def test_real_symbols_read_the_same_on_qt5_and_qt6(workdir):
     check(style["outline"]["width"] == 0 and not style["outline"]["enabled"], ("no outline, or ALIGN draws its blue one", style))
     style, said = style_of("Polygon", fill({"color": "#2a9d8f", "style": "b_diagonal"}))
     check("hatching" in said, ("hatching", said))
-    style, said = style_of("Polygon", QgsFillSymbol([QgsGradientFillSymbolLayer(QColor("#ff0000"), QColor("#0000ff"))]))
+    style, said = style_of("Polygon", filled(QgsGradientFillSymbolLayer(QColor("#ff0000"), QColor("#0000ff"))))
     check(style["paint"]["fill-color"] == "#ff0000" and style["outline"]["width"] == 0, ("gradient", style))
-    style, said = style_of("Polygon", QgsFillSymbol([QgsSimpleLineSymbolLayer(QColor("#d62828"), 0.5)]))
+    style, said = style_of("Polygon", filled(QgsSimpleLineSymbolLayer(QColor("#d62828"), 0.5)))
     check(style["paint"]["fill-opacity"] == 0.0 and style["outline"] == {"enabled": True, "width": 1.89, "color": "#d62828"}, ("line as outline", style))
 
     style, said = style_of("LineString", line({"color": "#264653", "width": "1"}))

@@ -32,6 +32,7 @@ from qgis.core import QgsBlockingNetworkRequest, QgsNetworkAccessManager
 from qgis.PyQt.QtCore import QByteArray, QEventLoop, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
+from .i18n import tr
 from .qtcompat import qt_enum as _qt_enum, run_exec
 
 #: Marker for a transport failure — no HTTP status was ever received.
@@ -53,7 +54,7 @@ class HttpResult:
     def ok(self):
         return 200 <= self.status < 300
 
-    def message(self, fallback="Request failed"):
+    def message(self, fallback=None):
         """The most useful sentence we can show a human.
 
         ALIGN returns structured errors; OAuth endpoints use RFC 6749's
@@ -65,7 +66,7 @@ class HttpResult:
                 value = self.body.get(key)
                 if isinstance(value, str) and value.strip():
                     return value
-        return self.error or fallback
+        return self.error or fallback or tr("The request failed.")
 
     def code(self):
         """The machine-readable error code, when the server sent one."""
@@ -127,7 +128,7 @@ def _reduce(status, headers, raw, failed, error_message):
         except (ValueError, UnicodeDecodeError):
             payload = None
     if failed and status == NO_RESPONSE:
-        return HttpResult(NO_RESPONSE, None, error_message or "Network error", headers)
+        return HttpResult(NO_RESPONSE, None, error_message or tr("Network error"), headers)
     return HttpResult(status, payload, None, headers)
 
 

@@ -17,6 +17,8 @@ upload (TCK-2195):
   with the sentence Qt gave;
 * an object store's bare ``200`` with no body is a success.
 
+Contract (CONTRAT.md): @QG-11
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
@@ -37,6 +39,11 @@ def _install_qt_stubs():
     qtcore = types.ModuleType("qgis.PyQt.QtCore")
     for name in ("QByteArray", "QEventLoop", "QUrl"):
         setattr(qtcore, name, type(name, (object,), {}))
+
+    # `net` says its two fallback sentences through `tr`: English here.
+    qtcore.QCoreApplication = type(
+        "QCoreApplication", (object,), {"translate": staticmethod(lambda _context, text: text)}
+    )
 
     network = types.ModuleType("qgis.PyQt.QtNetwork")
     for name in ("QNetworkReply", "QNetworkRequest"):

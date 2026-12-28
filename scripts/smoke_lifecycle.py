@@ -21,6 +21,8 @@ What it proves, and why that is worth a script rather than a manual click:
 It cannot replace opening QGIS once — nothing here draws a pixel — but it
 catches the whole class of errors that only appear at load time.
 
+Contract (CONTRAT.md): @QG-24
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

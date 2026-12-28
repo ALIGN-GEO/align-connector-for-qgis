@@ -16,6 +16,8 @@ Runs on a plain interpreter — no QGIS. What is under test:
   Map builder does not paint yet; the web map plan leaves it out with that
   reason and places an archive with its tile layers.
 
+Contract (CONTRAT.md): @QG-4
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

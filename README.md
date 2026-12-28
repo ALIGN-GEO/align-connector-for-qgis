@@ -139,6 +139,12 @@ On Windows, `scripts/dev_install.ps1` links this repository into your QGIS profi
 >
 > If it already happened: `git restore align_connector/` brings everything back, as long as the work was committed.
 
+### The contract
+
+[`CONTRAT.md`](CONTRAT.md) (in French) lists what the plugin guarantees, one promise per
+line, each with the test that proves it (`@QG-n` in `scripts/`). `python
+scripts/contract_check.py` fails when a promise has no test, or a test no promise.
+
 ### Releasing
 
 1. In `align_connector/metadata.txt`, bump `version` and write the `changelog` entry. `python scripts/check_metadata.py` says whether the plugin repository would accept it.

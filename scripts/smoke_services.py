@@ -18,6 +18,8 @@ Runs on a plain interpreter — no QGIS, no network. What is under test:
 * the verdict, the briefing and the outcome for such a layer, and the
   request that travels.
 
+Contract (CONTRAT.md): @QG-5
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

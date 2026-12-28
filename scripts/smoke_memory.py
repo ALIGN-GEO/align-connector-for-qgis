@@ -16,6 +16,8 @@ pure. Proves (TCK-2218, ADR-0058 V1-e):
 
     python scripts/smoke_memory.py
 
+Contract (CONTRAT.md): @QG-12
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

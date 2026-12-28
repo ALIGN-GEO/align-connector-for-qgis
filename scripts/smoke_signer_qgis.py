@@ -21,6 +21,8 @@ through it:
   facade does: QGIS would otherwise serve the signed answers from its cache);
 * below QGIS 3.36 the signer is never installed (the binding crashes there).
 
+Contract (CONTRAT.md): @QG-16
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

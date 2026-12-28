@@ -8,6 +8,8 @@ image). No account, no network: it proves what the toolbox will see
 start signed out, and how an organization name or id resolves against a
 fake session.
 
+Contract (CONTRAT.md): @QG-22
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

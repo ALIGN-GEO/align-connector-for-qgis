@@ -15,6 +15,8 @@ Runs on a plain interpreter — no QGIS, no network. What is under test:
   canvas of a given size;
 * the reading of ALIGN's answer, and the sentence the user reads at the end.
 
+Contract (CONTRAT.md): @QG-1
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """

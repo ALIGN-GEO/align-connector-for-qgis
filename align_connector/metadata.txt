@@ -22,6 +22,8 @@ changelog=0.8.0 (not released yet)
     Publishing a project again keeps its rasters on the new web map: ALIGN
     cannot replace a converted item in place, so the one it has is used, and
     the panel says so.
+    Error messages that stayed in English in a French QGIS are translated, and
+    a lost connection no longer claims that the transfer can be resumed.
     WMTS layers of the French Geoplateforme (data.geopf.fr) are accepted.
     "Test connection" in the settings reaches ALIGN again.
     Labels and SVG images travel with a published layer: its simple labels

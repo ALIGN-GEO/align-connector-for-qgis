@@ -340,9 +340,9 @@ def export_layer(layer, selected_only=False, target_dir=None, keep_crs=False):
         no coordinate reference system
     """
     if layer is None:
-        raise ExportFailed("No layer selected.")
+        raise ExportFailed(tr("No layer selected."))
     if not layer.isValid():
-        raise ExportFailed("That layer is not valid — QGIS cannot read it.")
+        raise ExportFailed(tr("That layer is not valid: QGIS cannot read it."))
 
     crs = layer.crs()
     plan = (service_crs_plan if keep_crs else crs_plan)(crs.authid(), crs.isValid())

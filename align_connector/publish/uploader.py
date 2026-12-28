@@ -24,6 +24,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 import os
 import time
 
+from ..i18n import tr
+
 #: Sent to ask the store what it already holds, without sending any payload.
 _PROBE = object()
 
@@ -94,9 +96,9 @@ class GcsResumableTransport:
             # `Range: bytes=0-<last>` — absent means the store holds nothing yet.
             return ChunkResult(committed=_parse_committed(result.headers))
         if result.status in (404, 410):
-            return ChunkResult(error="The upload session expired. Start the publish again.")
+            return ChunkResult(error=tr("The upload session expired. Start the publish again."))
         if result.status == 403:
-            return ChunkResult(error="The upload session is no longer authorised.")
+            return ChunkResult(error=tr("The upload session is no longer authorised. Start the publish again."))
         return ChunkResult()  # transient: no verdict, worth retrying
 
 
@@ -142,7 +144,7 @@ class ResumableUploader:
                 if not chunk:
                     # The file shrank under us — refusing beats sending a
                     # truncated object the catalogue would then call complete.
-                    raise UploadFailed("The file changed while it was being sent.")
+                    raise UploadFailed(tr("The file changed while it was being sent. Start the publish again."))
 
                 result = self._send_with_retry(chunk, offset, sleep)
                 if result.complete:
@@ -171,7 +173,6 @@ class ResumableUploader:
         return result.committed or 0
 
     def _send_with_retry(self, chunk, offset, sleep):
-        last_reason = None
         for attempt in range(MAX_CHUNK_ATTEMPTS):
             if attempt > 0:
                 sleep(RETRY_BACKOFF_SEC * (2 ** (attempt - 1)))
@@ -192,10 +193,9 @@ class ResumableUploader:
                 raise UploadFailed(result.error)
             if result.complete or result.committed is not None:
                 return result
-            last_reason = "the connection dropped"
 
         raise UploadFailed(
-            "The transfer stopped after {} attempts ({}). It can be resumed by publishing again.".format(
-                MAX_CHUNK_ATTEMPTS, last_reason or "no response from the server"
+            tr("The connection was lost and did not come back after {} attempts. Publish again: the transfer starts over.").format(
+                MAX_CHUNK_ATTEMPTS
             )
         )

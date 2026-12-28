@@ -17,6 +17,8 @@ report a publisher reads BEFORE sending:
 * hatches, SVG markers, dash patterns, map units, expressions and labels are
   each named in the report, never silently dropped.
 
+Contract (CONTRAT.md): @QG-9 @QG-10
+
 Copyright (C) 2026 Geo Nova
 SPDX-License-Identifier: GPL-2.0-or-later
 """
