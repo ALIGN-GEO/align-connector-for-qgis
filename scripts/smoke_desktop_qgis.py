@@ -99,7 +99,7 @@ class User:
         folder = self.order.get("shots")
         if folder:
             screen = self.app.primaryScreen().grabWindow(0)
-            screen.save(os.path.join(folder, "{}-{}.jpg".format(self.order["part"], name)), "JPG", 70)
+            screen.scaledToWidth(1100).save(os.path.join(folder, "{}-{}.jpg".format(self.order["part"], name)), "JPG", 50)
 
     def step(self, name, **facts):
         self.pause(1.5)
@@ -247,6 +247,9 @@ def _visit(part, folder, order):
         try:
             process.wait(420)
         except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                shot = os.path.join(order["shots"], "timeout-{}.jpg".format(part))
+                subprocess.run(["powershell", "-NoProfile", "-Command", "Add-Type -A System.Windows.Forms,System.Drawing; $b=New-Object Drawing.Bitmap 1600,900; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('{}',[Drawing.Imaging.ImageFormat]::Jpeg)".replace("{}", shot.replace("'", "''"))])
             process.kill()
             process.wait()
     if not os.path.exists(told):
@@ -259,6 +262,25 @@ def _visit(part, folder, order):
 
 
 def main():
+    # TEMPORARY: the pictures of the stand-in, printed in the log.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as shots:
+        os.environ["ALIGN_SHOTS"] = shots
+        code = 0
+        try:
+            _main()
+        except BaseException:
+            traceback.print_exc()
+            code = 1
+        for name in sorted(os.listdir(shots)):
+            data = base64.b64encode(pathlib.Path(shots, name).read_bytes()).decode()
+            print("PICTURE", name)
+            for at in range(0, len(data), 4000):
+                print("PIC:" + data[at:at + 4000])
+        sys.stdout.flush()
+    os._exit(code)
+
+
+def _main():
     sys.path.insert(0, str(HERE))
     import package
     import town
@@ -302,8 +324,6 @@ def main():
         check(second["reopened"]["signed_in"], "still signed in after QGIS was closed")
         check(seen.calls("/revoke"), "signing out tells ALIGN")
         print("\n0 failure(s)")
-        sys.stdout.flush()
-    os._exit(0)
 
 
 if os.environ.get(ORDER):
