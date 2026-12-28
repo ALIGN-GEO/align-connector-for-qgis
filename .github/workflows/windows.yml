@@ -9,22 +9,57 @@ permissions:
   contents: read
 
 jobs:
-  # First pass: the official installer is downloaded and looked at, never run.
-  installer:
+  # The same promises as on Linux, on the QGIS most users have: the official
+  # Windows installer, LTR. ALIGN and its store are local stand-ins.
+  qgis:
+    name: qgis (windows, 3.44)
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       QGIS_MSI: QGIS-OSGeo4W-3.44.16-1
+      # Read on 2026-12-28: the hash QGIS publishes, a valid signature of the
+      # Open Source Geospatial Foundation, a file dated 2026-11-23. Another file
+      # is refused before it runs. A new version gets the same reading first.
+      QGIS_SHA256: 6d1dc453ab537b2bba53194e6d240d9aa56e04d4a08b6194aebc2c0176562621
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - name: The installer's published hash, its own hash, its signature and its date
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install QGIS, after its hash and its signature
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $base = "https://download.qgis.org/downloads/$env:QGIS_MSI"
-          curl.exe -fsSL --retry 3 -o qgis.sha256 "$base.sha256sum"
-          Get-Content qgis.sha256
-          curl.exe -fsSL --retry 3 -D headers.txt -o qgis.msi "$base.msi"
-          Select-String -Path headers.txt -Pattern '^(last-modified|content-length|location):'
-          (Get-FileHash qgis.msi -Algorithm SHA256).Hash.ToLower()
-          Get-AuthenticodeSignature qgis.msi | Format-List Status, StatusMessage
-          (Get-AuthenticodeSignature qgis.msi).SignerCertificate | Format-List Subject, Issuer, NotBefore, NotAfter
+          $msi = Join-Path $env:RUNNER_TEMP 'qgis.msi'
+          curl.exe -fsSL --retry 3 -o $msi "https://download.qgis.org/downloads/$env:QGIS_MSI.msi"
+          if ($LASTEXITCODE -ne 0) { throw 'download failed' }
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:QGIS_SHA256) { throw "unexpected installer: $hash" }
+          $signature = Get-AuthenticodeSignature $msi
+          if ($signature.Status -ne 'Valid') { throw "signature: $($signature.Status)" }
+          $done = Start-Process msiexec.exe -Wait -PassThru -ArgumentList '/i', $msi, '/qn', '/norestart'
+          if ($done.ExitCode -notin 0, 3010) { throw "msiexec: $($done.ExitCode)" }
+          $python = Get-ChildItem "$env:ProgramFiles\QGIS*\bin\python-qgis*.bat" | Select-Object -First 1
+          if (-not $python) { throw 'QGIS has no Python launcher' }
+          "QGIS_PYTHON=$($python.FullName)" >> $env:GITHUB_ENV
+
+      # Every script runs, even after a failure: one pass says all that breaks.
+      - name: Every test of the plugin
+        shell: pwsh
+        run: |
+          $failed = @()
+          $scripts = Get-ChildItem scripts -Filter '*.py' | Where-Object { $_.Name -match '^(smoke_|contract_f)' }
+          foreach ($script in $scripts) {
+            Write-Output "::group::$($script.Name)"
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            & $env:QGIS_PYTHON $script.FullName
+            $code = $LASTEXITCODE
+            Write-Output '::endgroup::'
+            Write-Output ("{0} {1} ({2:n0} s)" -f $(if ($code) { 'FAIL' } else { 'ok  ' }), $script.Name, $clock.Elapsed.TotalSeconds)
+            if ($code) { $failed += $script.Name }
+          }
+          if (-not $scripts) { throw 'no test found' }
+          if ($failed) { throw "failed: $($failed -join ', ')" }

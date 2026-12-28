@@ -414,7 +414,7 @@ def test_signing_out_ends_the_session_on_align_too(world):
 
 
 def main():
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:  # Windows keeps an open file
         QSettings.setPath(QSettings.IniFormat if hasattr(QSettings, "IniFormat") else QSettings.Format.IniFormat,
                           QSettings.UserScope if hasattr(QSettings, "UserScope") else QSettings.Scope.UserScope, folder)
         app = QgsApplication([], True, folder)

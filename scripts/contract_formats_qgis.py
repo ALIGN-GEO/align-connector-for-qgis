@@ -102,7 +102,7 @@ def _csv(folder):
         centre = ogr.CreateGeometryFromWkt(wkt).Centroid()
         lines.append("{};{};{!r};{!r}".format(name, area, centre.GetX(), centre.GetY()))
     pathlib.Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return QgsVectorLayer("file://{}?type=csv&delimiter=;&xField=x&yField=y&crs=EPSG:2154".format(path), "x", "delimitedtext")
+    return QgsVectorLayer("{}?type=csv&delimiter=;&xField=x&yField=y&crs=EPSG:2154".format(pathlib.Path(path).as_uri()), "x", "delimitedtext")
 
 
 def _memory(_folder):
@@ -339,7 +339,7 @@ def main():
     failed = 0
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]:
         print("--", name)
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:  # Windows keeps an open file
             try:
                 test(folder)
                 print("ok  ", name)
