@@ -52,7 +52,7 @@ What the Map builder's Add Data offers, and what becomes of it from QGIS:
 | LiDAR, 3D Tiles | a live reference when the layer reads a URL; a local file cannot be published |
 | Video, Deck.gl, Splatting, 3D Model (glTF), DuckDB | no QGIS counterpart: added from the ALIGN web application |
 
-**Proven end to end** (published from a real QGIS, the file ALIGN received read back and compared): GeoPackage, Shapefile, GeoJSON, FlatGeobuf, GeoParquet, GML, KML/KMZ, GPX, MapInfo TAB, File Geodatabase, SpatiaLite, CSV with X/Y, PostGIS, memory and virtual layers; GeoTIFF, COG, JPEG and PNG with a world file, JPEG 2000, ASCII grid, IMG, VRT, NetCDF, GeoPackage raster; vector MBTiles; and, as live references, WMS, WMTS and WFS seen drawn on the web map (an XYZ service is registered; its tiles were not checked there). The other lines of the table follow from the code and are not proven yet. Reading GeoParquet needs a QGIS whose GDAL has the Parquet driver.
+**Proven end to end** (published from a real QGIS, the file ALIGN received read back and compared): GeoPackage, Shapefile, GeoJSON, FlatGeobuf, GeoParquet, GML, KML/KMZ, GPX, MapInfo TAB, File Geodatabase, SpatiaLite, CSV with X/Y, PostGIS, memory and virtual layers; GeoTIFF, COG, JPEG and PNG with a world file, JPEG 2000, ASCII grid, IMG, VRT, NetCDF, GeoPackage raster; vector MBTiles; and, as live references, WMS, WMTS, WFS and XYZ seen drawn on the web map. The other lines of the table follow from the code and are not proven yet. Reading GeoParquet needs a QGIS whose GDAL has the Parquet driver.
 
 ### What the style keeps
 
