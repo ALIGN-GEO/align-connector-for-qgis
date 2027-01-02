@@ -401,6 +401,12 @@ def test_an_svg_that_cannot_travel_is_said_before_the_send():
         ("https://icons.example/pin.svg", "on the web"),
         (svg_file('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), "self-contained"),
         (svg_file('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://tracker.example/p.png"/></svg>'), "self-contained"),
+        # ALIGN-GEO/studio-gis-builder#564: the same link under another prefix, in a paint, in a style sheet, escaped.
+        (svg_file('<svg xmlns:x="http://www.w3.org/1999/xlink"><image x:href="https://tracker.example/p.png"/></svg>'), "self-contained"),
+        (svg_file('<svg><rect fill="url(https://tracker.example/s.svg#a)"/></svg>'), "self-contained"),
+        (svg_file('<svg><rect style="fill:&#117;rl(&quot;https://tracker.example/s.svg&quot;)"/></svg>'), "self-contained"),
+        (svg_file('<svg><style>@import url(https://tracker.example/a.css)</style></svg>'), "self-contained"),
+        (svg_file('<svg><style>a{fill:\\75 rl(https://tracker.example/a)}</style></svg>'), "self-contained"),
         (svg_file('<svg xmlns="http://www.w3.org/2000/svg"><path d="{}"/></svg>'.format("M0 0" * 70000)), "256 KB"),
         (svg_file("not an image"), "not SVG"),
     ]
@@ -416,6 +422,10 @@ def test_an_svg_that_cannot_travel_is_said_before_the_send():
     internal = svg_file('<svg xmlns="http://www.w3.org/2000/svg"><defs><path id="a" d="M0 0h1v1z"/></defs><use href="#a"/></svg>')
     result = symbology.convert(vector(0, Stub(type="singleSymbol", symbol=symbol(marker_layer(internal)))))
     check("images" in result.style, "a reference inside the file is self-contained (#527)")
+
+    gradient = svg_file('<svg><defs><linearGradient id="a"/></defs><path fill="url(#a)" style="stroke:url(&quot;#a&quot;)" d="M0 0h1"/></svg>')
+    result = symbology.convert(vector(0, Stub(type="singleSymbol", symbol=symbol(marker_layer(gradient)))))
+    check("images" in result.style, "a gradient of the file itself is self-contained")
 
 
 def main():
